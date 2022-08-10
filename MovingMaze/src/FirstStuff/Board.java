@@ -26,30 +26,7 @@ public class Board {
 	{
 		String output = "";
 		
-			/*String gbl[] = MakegridLines();
-			String gtl[] = GetTilelines();
-			output = PrintOneTOWidth(Bwidth) + "\n";
-			output = output  + " "+ gbl[0] + "\n";
-			int y = 0;
-			int gridcount = 1;
 			
-			for (int i = 0 ; i < gtl.length; i ++)
-			{
-				y = i / 3;
-				String Y = " ";
-				if (i == 1 || (i-1) % 3 == 0)
-				{
-					Y= "" +(y +1);
-				}
-				output = output + Y+ gtl[i] + Y +"\n";
-				if ((i +1) % 3 == 0 && i < gtl.length -1)
-				{
-					output = output + " " + gbl[gridcount] + "\n";
-					gridcount++;
-				}
-			}
-			output = output  + " "+ gbl[Bheight];
-			output = output + "\n" + PrintOneTOWidth(Bwidth);*/
 		for(int i = 0 ; i < Blines.length; i ++)
 		{
 			output = output + Blines[i] + "\n";
@@ -65,7 +42,7 @@ public class Board {
 				for (int x = 0 ; x < Bwidth; x ++ )
 				{
 					//Tile currentTile = new Tile(GBFcodes[y][x],false);
-					Btiles[y][x] = new Tile(GBFcodes[y][x],false);
+					Btiles[y][x] = new Tile(GBFcodes[y][x],false,y,x);
 					//System.out.println(currentTile);
 				}
 			}
@@ -218,4 +195,5 @@ public class Board {
 		}
 		return gridboxlines;
 	}
+	
 }
