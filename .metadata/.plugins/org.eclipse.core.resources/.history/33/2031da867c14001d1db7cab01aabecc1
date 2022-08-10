@@ -1,0 +1,13 @@
+package FirstStuff;
+
+public class Sides {
+private	int 	NORTH, EAST, SOUTH, WEST;
+
+ public Sides(int n , int e , int s , int w)
+ {
+	 NORTH = n;
+	 EAST = e;
+	 SOUTH = s;
+	 WEST = w;
+ }
+}

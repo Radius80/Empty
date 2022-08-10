@@ -1,0 +1,129 @@
+package FirstStuff;
+/**
+ * @implNote (Aug 6 12:10:) I still need to figure out how I'm going to work this. For now the goal is just to take the GBF strings and make just a grid around them
+ * @author 22006710
+ *
+ */
+public class Board {
+	private Tile Btiles[][];
+	private String[][] GBFcodes;
+	private final int Bwidth;
+	private final int Bheight;
+	
+	public Board(String[][] GBFcs, int Tw, int Th)
+	{
+	GBFcodes = GBFcs;
+	Bwidth = Tw;
+	Bheight = Th;
+	}
+	
+	public String toString()
+	{
+		String output = "";
+		
+			String gbl[] = MakegridLines();
+			/*for(int i = 0; i < gbl.length; i ++)
+			{
+				output = output + gbl[i] + "\n" ;
+			}*/
+			String gtl[] = GetTilelines();
+			
+		return output;
+	}
+	
+	public void CreateBoardMap()
+	{
+		
+			for(int y = 0 ; y < Bheight; y++)
+			{
+				for (int x = 0 ; x < Bwidth; x ++ )
+				{
+					Btiles[y][x] = null ;//new Tile(GBFcodes[y][x],false);
+					
+				}
+			}
+	}
+	public String[] GetTilelines()
+	{
+		String TilePrint[] = new String[Bheight];
+			for(int i = 0; i < Bheight; i ++)
+			{
+				for (int j = 0 ; j < Bwidth; j++)
+				{
+				TilePrint[j] = TilePrint[j] + Btiles[i][j];
+				}
+				
+			}
+		return TilePrint;
+
+	}
+	/**
+	 * Effectively this function makes the box within which the tiles will be displayed
+	 * @return A string array containing what the box lines should look like.
+	 */
+	public String[] MakegridLines()
+	{
+		int Gheight = Bheight + 1;
+		int GWidth = Bwidth + 1;	
+		String gridboxlines[] = new String[Gheight];
+		
+		int i = 0;
+		for(int y = 0 ; y < Gheight; y++)
+		{
+			i = 0;
+			while(i < Bwidth)
+			{
+				if(y == 0 )
+				{
+					if(i == 0)
+					{
+					gridboxlines[y] = 	"┌───────";
+					}
+					else if (i == Bwidth-1)
+						{
+						gridboxlines[y] = gridboxlines[y] +	"───────┐";
+						}
+						else
+							{
+							gridboxlines[y] = gridboxlines[y] +	"┬───────┬";
+							}
+				}
+				else
+					if(y == Gheight-1)
+					{
+						if(i == 0)
+						{
+						gridboxlines[y] = 	"└───────";
+						}
+						else if (i == Bwidth-1)
+							{
+							gridboxlines[y] = gridboxlines[y] +	"───────┘";
+							}
+							else
+								{
+								gridboxlines[y] = gridboxlines[y] +	"┴───────┴";
+								}
+					}
+					else
+					{	
+						if(i == 0)
+						{
+						gridboxlines[y] = 	"├───────";
+						}
+						else if (i == Bwidth-1)
+							{
+							gridboxlines[y] = gridboxlines[y] +	"───────┤";
+							}
+							else
+								{
+								gridboxlines[y] = gridboxlines[y] +	"┼───────┼";
+								}
+					}
+				i++;		
+			}
+			//output = output + gridboxlines[y] + "\n";
+			
+		}
+		return gridboxlines;
+	}
+}

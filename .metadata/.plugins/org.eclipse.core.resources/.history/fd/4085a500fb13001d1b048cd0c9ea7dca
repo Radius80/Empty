@@ -1,0 +1,15 @@
+//Darius Becker 22006710
+
+package FirstStuff;
+
+public class MovingMaze {
+
+	public static void main(String[] args) {
+	String MazeString = "0110xx 0101xx 0011xx\n"
+			+ "1110xx 1010xx 1011xx\n"
+			+ "1100xx 1111xx 1001xx";
+	System.out.println(MazeString);
+		
+	}
+
+}

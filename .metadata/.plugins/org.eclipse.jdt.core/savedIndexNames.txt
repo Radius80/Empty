@@ -1,0 +1,6 @@
+INDEX VERSION 1.131+/home/22006710/eclipse-workspace/.metadata/.plugins/org.eclipse.jdt.core
+3237619234.index
+2352388274.index
+1865797976.index
+3364801206.index
+870545810.index

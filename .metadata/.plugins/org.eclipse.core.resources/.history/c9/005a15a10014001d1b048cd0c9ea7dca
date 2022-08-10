@@ -1,0 +1,42 @@
+//Darius Becker 22006710
+
+package FirstStuff;
+/**
+ * In the game of Moving Maze, players must traverse an ever-changing maze and race other
+players to collect ancient valuable relics. The aim of Moving Maze is to be the first player
+to collect all their relics and make it back out.
+The maze is a complete grid of tiles, and each has multiple entry points. These hall-
+ways, bends, and junctions on the tiles chain them together to form the pathways of the
+maze. One additional tile (called the floating tile) sits outside the maze. As part of a
+player’s turn, they slide the floating tile into a row or column of the maze. This offsets the
+entire line of tiles, connecting/disconnecting tiles’ entry points and destroying/creating
+pathways in the process. The tile that gets pushed out becomes the new floating tile, and
+the cycle continues.
+ * @author 22006710
+ *
+ */
+public class MovingMaze {
+/**
+ * @apiNote(2022/08/04 15:36):	 
+ * @apiNote just getting a method working were it accepts a String of the input and prints the first map.
+ * @apiNote variables  Twidth - Tile width | Thight - Tile height | QuRelics - Quantity of relics
+ * @param args - Noting for now
+ * 
+ */
+	public static void main(String[] args) {
+	int Twidth = 0,Thight=0,QuRelics = 0; // Twidth -> 
+	
+	
+		String MazeString = "3 3\n"
+			+ "0\n"
+			+ "0101xx\n"
+			+ "0110xx 0101xx 0011xx\n"
+			+ "1110xx 1010xx 1011xx\n"
+			+ "1100xx 1111xx 1001xx";
+	System.out.println(MazeString);
+	
+		Tile[] mmTiles = new Tile[9];
+		//Tile flTile
+	}
+
+}
