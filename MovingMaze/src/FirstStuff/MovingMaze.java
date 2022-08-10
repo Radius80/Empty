@@ -38,7 +38,7 @@ public class MovingMaze {
 			Theight = Integer.parseInt(sizez.substring(2));
 			QuRelics = Integer.parseInt(MSin.readLine());
 			//System.out.println(Twidth + " " + Theight + " " + QuRelics);
-			Tile flTile = new Tile(MSin.readLine(),true);
+			Tile flTile = new Tile(MSin.readLine(),true,-1,-1);
 			//System.out.println(flTile);
 			String GBFs[][] = new String [Theight][Twidth];
 			
