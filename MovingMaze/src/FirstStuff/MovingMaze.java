@@ -21,18 +21,25 @@ public class MovingMaze {
  * @apiNote (2022/08/04 15:36): just getting a method working were it accepts a String of the input and prints the first map.
  * @implNote variables  Twidth - Tile width | Theight - Tile height | QuRelics - Quantity of relics
  * @implNote MSin - Maze String in()
- * @param args - Noting for now
+ * @param args - The board name and "text" for text mode and "gui" for gui mode
  * 
  */
 	public static void main(String[] args) {
-	int Twidth = 0,Theight=0,QuRelics = 0;  
-	
-	
-				
+	int Twidth = 0,Theight=0,QuRelics = 0, TotalRcollected = 0;  
+	boolean nextPhaze = false;
+	boolean repeat = true;
+	String prompt = "";
+	String RnSphazeI = "";
+	String movePhaze = "";
+	  boolean bR[] = {false, false, false, false};
+	  boolean NewSlideTile[] = {false, false, false, false};
 				String BoardString = args[0];
 				String mode = args[1];
 				
 			In MSin = new In(BoardString);
+		
+			
+			
 			String sizez = MSin.readLine();
 			Twidth = Integer.parseInt(sizez.substring(0, 1));
 			Theight = Integer.parseInt(sizez.substring(2));
@@ -59,29 +66,353 @@ public class MovingMaze {
 			//System.out.println("\n");
 		}
 		
+		//System.out.println(GBFs[1].length + " " +  GBFs.length);
+		
+		
 		Board gameBoard = new Board(GBFs, Twidth, Theight);
 		gameBoard.CreateBoardMap();
 		int i = 7;
 		int y = 3;
 		int div = i/y;
-		System.out.println(gameBoard);
+		//System.out.println(gameBoard);
+		System.out.println("--------------------------------------------------\n"
+				+ "Moving Maze\n"
+				+ "Relic goal: 0\n"
+				+ "--------------------------------------------------\n"
+				+ "");
+		GameState gs = new GameState(gameBoard,flTile, Theight, Twidth);
+		gs.EnterTheAdventurers();
+		System.out.println(gs);
 		
-	}
+		//System.out.print("┌───────┐\n" + flTile + "\n└───────┘\n\n");
+		Adventurer Adv[] = gs.GetAdventurers();
+		String Score = "Relics collected /" +TotalRcollected+ "\n"
+				+ "- Green  "+Adv[0].GetScore() +"\n"
+				+ "- Yellow "+Adv[1].GetScore() + "\n"
+				+ "- Red    " +Adv[2].GetScore() +"\n"
+				+ "- Blue   " +Adv[3].GetScore();
+		prompt = "Rotate and slide the floating tile:";
+		
+			System.out.println(Adv[0].GetFullColorname() +" " + prompt);
+		RnSphazeI = StdIn.readString();
+			
+			if(RnSphazeI.length() == 1)
+			{
+				switch(RnSphazeI)
+				{
+				case "r": 
+				prompt = "Rotating right";
+				 bR = rotateTileClockwise(flTile.GetTcode());
+				flTile.SetBSides(bR);
+				gs = new GameState(gameBoard,flTile,Theight,Twidth);
+				break;
+				case "l": 
+				prompt = "Rotating left";
+				bR = rotateTileCounterclockwise(flTile.GetTcode());
+				//System.out.println(bR[0] + " " + bR[1] + " " +bR[2] + " "+bR[3]);
+				flTile.SetBSides(bR);
+				gs = new GameState(gameBoard, flTile, Theight, Twidth);
+				break;
+				}
+			}
+			else if (RnSphazeI.length() == 2)
+			{
+				prompt = "> Inserting at " + RnSphazeI + ".";
+				//printCodes(GBFs, Theight, Twidth);
+				 NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
+				flTile.SetBSides(NewSlideTile);
+				//System.out.println("");
+				//printCodes(GBFs, Theight, Twidth);
+				gameBoard = new Board(GBFs, Twidth, Theight);
+				gameBoard.CreateBoardMap();
+				gs = new GameState(gameBoard, flTile, Theight, Twidth);
+				
+				nextPhaze = true;
+			}
+			else
+			{
+				repeat = false;
+				System.out.println("> Game has been quit.");
+				Score = "Relics collected /" +TotalRcollected+ ":\n"
+						+ "- Green  "+Adv[0].GetScore() +"\n"
+						+ "- Yellow "+Adv[1].GetScore() + "\n"
+						+ "- Red    " +Adv[2].GetScore() +"\n"
+						+ "- Blue   " +Adv[3].GetScore();
+				prompt = "Rotate and slide the floating tile:";
+				System.out.println(Score);
+			}
+			while(!nextPhaze && repeat)
+			{
+				System.out.println("> " + prompt   );
+				System.out.println(gs);
+				prompt = "Rotate and slide the floating tile:";
+				
+				System.out.println(Adv[0].GetFullColorname() +" " + prompt);
+				RnSphazeI = StdIn.readString();
+				
+				if(RnSphazeI.length() == 1)
+				{
+					switch(RnSphazeI)
+					{
+					case "r":
+					prompt = "Rotating right";
+					bR = rotateTileClockwise(flTile.GetTcode());
+					flTile.SetBSides(bR);
+					gs = new GameState(gameBoard,flTile,Theight,Twidth);
+					break;
+					case "l": 
+					prompt = "Rotating left";
+					bR = rotateTileCounterclockwise(flTile.GetTcode());
+					flTile.SetBSides(bR);
+					gs = new GameState(gameBoard, flTile, Theight, Twidth);
+					break;
+					}
+				}
+				else if (RnSphazeI.length() == 2)
+				{
+					
+					nextPhaze = true;
+				}
+				else
+				{
+					repeat = false;
+				}
+			}
+			
+			if(repeat)
+			{
+				prompt = "> Inserting at " + RnSphazeI + ".";
+				
+				System.out.println(prompt);
+				//flTile.SetBSides(NewSlideTile);
+				//System.out.println("");
+				//printCodes(GBFs, Theight, Twidth);
+				
+				
+				System.out.println(gs);
+			}
+			nextPhaze= false;
+			while(!nextPhaze && repeat)
+			{
+				
+				prompt = Adv[0].GetFullColorname() + " Move your adventurer:";
+				System.out.println(prompt);
+				movePhaze = StdIn.readString();
+				if(movePhaze.length() == 1)
+				{
+					switch (movePhaze)
+					{
+					case "n":
+						prompt = "> Moving north";
+						break;
+					case "e":
+						prompt = "> Moving east";
+						break;	
+					case "s":
+						prompt = "> Moving south";
+						break;
+					case "w":
+						prompt = "> Moving west";
+						break;
+					}
+				}
+					else if(movePhaze.equals("done"))
+					{
+						nextPhaze = true;
+						prompt = "";
+						break;
+					}
+						else if (movePhaze.equals("quit"))
+						{
+							repeat = false;
+							System.out.println("> Game has been quit.");
+							Score = "Relics collected /" +TotalRcollected+ ":\n"
+									+ "- Green  "+Adv[0].GetScore() +"\n"
+									+ "- Yellow "+Adv[1].GetScore() + "\n"
+									+ "- Red    " +Adv[2].GetScore() +"\n"
+									+ "- Blue   " +Adv[3].GetScore();
+							prompt = "Rotate and slide the floating tile:";
+							System.out.println(Score);
+							break;
+						}
+				System.out.println(prompt + "\n" + gs);
+				
+				
+			}
+			
+			
+			
+				
+		
+		
+	}//End Main//////////////////////////////////////////////////////////////////////////////////////////////
 	
 	public static boolean isTileOpenToSide(String tileEncoding, char dir) {
-        return false; // TODO
+        String zrones = "";
+        boolean open = false;
+		switch(dir)
+        {
+        case 'n':
+        	zrones = tileEncoding.substring(0,1);
+        		
+        	break;
+        case 'e':
+        	zrones = tileEncoding.substring(1,2);
+        	break;
+        case 's':
+        	zrones = tileEncoding.substring(2,3);
+        	break;
+        case 'w':
+        	zrones  = tileEncoding.substring(3,4);
+        break;
+        }
+		
+		if(zrones == "1")
+		{
+			open = true;
+		}
+		return open; // TODO
     }
 
+	
     public static boolean[] rotateTileClockwise(String tileEncoding) {
-        return new boolean[]{false, false, false, false}; // TODO
+    	boolean rotate[] = new boolean[4];
+    	rotate[0] = false;
+    	rotate[1] = false;
+    	rotate[2] = false;
+    	rotate[3] = false;
+    	String North  = tileEncoding.substring(0,1);
+    	String East  = tileEncoding.substring(1,2);
+    	String South = tileEncoding.substring(2,3);
+    	String West = tileEncoding.substring(3,4);
+    	if (North.equals("1"))
+    	{
+    		rotate [1] = true;
+    	}
+    	if (East.equals("1"))
+    	{
+    		rotate [2] = true;
+    	}
+    	if (South.equals("1"))
+    	{
+    		rotate [3] = true;
+    	}
+    	if (West.equals( "1"))
+    	{
+    		rotate [0] = true;
+    	}
+    	
+    	return rotate; // TODO
+        
     }
 
     public static boolean[] rotateTileCounterclockwise(String tileEncoding) {
-        return new boolean[]{false, false, false, false}; // TODO
+    	boolean rotate[] = new boolean[4];
+    	rotate[0] = false;
+    	rotate[1] = false;
+    	rotate[2] = false;
+    	rotate[3] = false;
+    	String North  = tileEncoding.substring(0,1);
+    	String East  = tileEncoding.substring(1,2);
+    	String South = tileEncoding.substring(2,3);
+    	String West = tileEncoding.substring(3,4);
+    	if (North.equals("1"))
+    	{
+    		rotate [3] = true;
+    	}
+    	if (East.equals("1"))
+    	{
+    		rotate [0] = true;
+    	}
+    	if (South.equals("1"))
+    	{
+    		rotate [1] = true;
+    	}
+    	if (West.equals("1"))
+    	{
+    		rotate [2] = true;
+    	}
+    	return rotate; // TODO
     }
 
     public static boolean[] slideTileIntoMaze1(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
-        return new boolean[]{false, false, false, false}; // TODO
+         boolean slideIntoM[] = {false, false, false, false};
+         
+         String Cardinol = slidingIndicator.substring(0,1);
+         int xORy =Integer.parseInt( slidingIndicator.substring(1,2));
+         String placeHolderCode = "";
+         int Slwidth = mazeTileEncodings[1].length;
+         int Slheight = mazeTileEncodings.length;
+         //System.out.println(Slwidth + " " + Slheight);
+	         if (Cardinol.equals("n") || Cardinol.equals("s"))
+	         {
+	        	 switch(Cardinol)
+	        	 {
+	        	 case "n":
+	        		 placeHolderCode = mazeTileEncodings[Slheight-1][xORy-1];
+	        		 for(int y = Slheight -1 ; y >0;y-- )
+	        		 {
+	        			 mazeTileEncodings[y][xORy-1] = mazeTileEncodings[y-1][xORy -1];
+	        		 }
+	        		 mazeTileEncodings[0][xORy-1] = floatingTileEncoding;
+	        		 break;
+	        	 case "s":
+	        		 placeHolderCode = mazeTileEncodings[0][xORy-1];
+	        		 for(int y = 0 ; y < Slheight -1 ;y++ )
+	        		 {
+	        			 mazeTileEncodings[y][xORy-1] = mazeTileEncodings[y+1][xORy -1];
+	        		 }
+	        		 mazeTileEncodings[Slheight-1][xORy-1] = floatingTileEncoding;
+	        		 break;
+	        	 }
+	         }
+	         else if (Cardinol.equals("w")|| Cardinol.equals("e"))
+	         {
+	        	 switch(Cardinol)
+	        	 {
+	        	 case "w":
+	        		 placeHolderCode = mazeTileEncodings[xORy-1][Slwidth-1];
+	        		 
+	        		 for(int x = Slwidth -1 ; x >0; x-- )
+	        		 {
+	        			 mazeTileEncodings[xORy-1][x] = mazeTileEncodings[xORy -1][x-1];
+	        		 }
+	        		 mazeTileEncodings[xORy-1][0] = floatingTileEncoding;
+	        		 
+	        		 break;
+	        	 case "e":
+	        		 placeHolderCode = mazeTileEncodings[xORy-1][0];
+	        		 
+	        		 for(int x = 0 ; x <Slwidth -1 ; x++ )
+	        		 {
+	        			 mazeTileEncodings[xORy-1][x] = mazeTileEncodings[xORy -1][x+1];
+	        		 }
+	        		 mazeTileEncodings[xORy-1][Slwidth-1] = floatingTileEncoding;
+	        		 
+	        		 break;
+	        	 }
+	         }
+	         String North  = placeHolderCode.substring(0,1);
+	      	String East  = placeHolderCode.substring(1,2);
+	      	String South = placeHolderCode.substring(2,3);
+	      	String West = placeHolderCode.substring(3,4);
+	      	if (North.equals("1"))
+	    	{
+	      		slideIntoM [0] = true;
+	    	}
+	    	if (East.equals("1"))
+	    	{
+	    		slideIntoM [1] = true;
+	    	}
+	    	if (South.equals("1"))
+	    	{
+	    		slideIntoM [2] = true;
+	    	}
+	    	if (West.equals("1"))
+	    	{
+	    		slideIntoM [3] = true;
+	    	}
+        return slideIntoM ; // TODO
     }
 
     public static boolean canMoveInDirection(String curTileEncoding, String newTileEncoding, char dir) {
@@ -91,5 +422,15 @@ public class MovingMaze {
     public static boolean canMoveAlongPath(String[][] mazeTileEncodings, char[] steps) {
         return false; // TODO
     }
-
+    public static void printCodes(String[][] Print, int H, int W)
+    {
+    	for(int i = 0; i < H; i ++)
+    	{
+    		for (int j = 0; j < W; j ++)
+    		{
+    			System.out.print(Print[i][j] + " ");
+    		}
+    		System.out.println("");
+    	}
+    }
 }

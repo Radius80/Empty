@@ -11,6 +11,7 @@ public class Board {
 	private int Theight;
 	private final int Bwidth;
 	private final int Bheight;
+	private String [][] Gridpos;
 	
 	public Board(String[][] GBFcs, int Tw, int Th)
 	{
@@ -46,32 +47,37 @@ public class Board {
 					//System.out.println(currentTile);
 				}
 			}
-			String gbl[] = MakegridLines();
-			String gtl[] = GetTilelines();
-			Blines[0] = PrintOneTOWidth(Bwidth) ;
-			Blines[1]= " "+ gbl[0] ;
-			int y = 0;
-			int gridcount = 1;
-			int bcount = 2;
-			for (int i = 0 ; i < gtl.length; i ++)
+			
+			TextModeBoard();
+	}
+	public void TextModeBoard()
+	{
+		String gbl[] = MakegridLines();
+		String gtl[] = GetTilelines();
+		Blines[0] = PrintOneTOWidth(Bwidth) ;
+		Blines[1]= " "+ gbl[0] ;
+		int y = 0;
+		int gridcount = 1;
+		int bcount = 2;
+		for (int i = 0 ; i < gtl.length; i ++)
+		{
+			y = i / 3;
+			String Y = " ";
+			if (i == 1 || (i-1) % 3 == 0)
 			{
-				y = i / 3;
-				String Y = " ";
-				if (i == 1 || (i-1) % 3 == 0)
-				{
-					Y= "" +(y +1);
-				}
-				Blines[bcount] =  Y+ gtl[i] + Y ;
-				bcount++;
-				if ((i +1) % 3 == 0 && i < gtl.length -1)
-				{
-					Blines[bcount] = " " + gbl[gridcount];
-					bcount++;
-					gridcount++;
-				}
+				Y= "" +(y +1);
 			}
-			Blines[bcount] = " "+ gbl[Bheight];
-			Blines[bcount + 1] =  PrintOneTOWidth(Bwidth);
+			Blines[bcount] =  Y+ gtl[i] + Y ;
+			bcount++;
+			if ((i +1) % 3 == 0 && i < gtl.length -1)
+			{
+				Blines[bcount] = " " + gbl[gridcount];
+				bcount++;
+				gridcount++;
+			}
+		}
+		Blines[bcount] = " "+ gbl[Bheight];
+		Blines[bcount + 1] =  PrintOneTOWidth(Bwidth);
 	}
 	public String[] GetTilelines()
 	{
@@ -194,6 +200,56 @@ public class Board {
 			
 		}
 		return gridboxlines;
+	}
+	
+	public void initiateAdventurers(String [][] gp)
+	{
+		
+		Gridpos = gp;
+		for(int y = 0 ; y < Bheight; y++)
+		{
+			for (int x = 0 ; x < Bwidth; x ++ )
+			{
+				String firstline = "";
+				String LastLine = "";
+				String FirstPart = "";
+				String Lastpart = "";
+				switch(gp[y][x])
+				{
+				case "G":
+					firstline = Btiles[y][x].GetFIRSTLine();
+					FirstPart = firstline.substring(0,2);
+					Lastpart = firstline.substring(3);
+					firstline = FirstPart + "G" + Lastpart;
+				Btiles[y][x].SetFirstLine(firstline);		
+				break;
+				case "Y":
+					firstline = Btiles[y][x].GetFIRSTLine();
+					 FirstPart = firstline.substring(0,6);
+					 Lastpart = firstline.substring(7);
+					firstline = FirstPart + "Y" + Lastpart;
+				Btiles[y][x].SetFirstLine(firstline);		
+				break;
+				case "R":
+					LastLine = Btiles[y][x].GetLline();
+					 FirstPart = LastLine.substring(0,2);
+					 Lastpart = LastLine.substring(3);
+					 LastLine = FirstPart + "R" + Lastpart;
+				Btiles[y][x].SetThirdLine(LastLine);
+				break;
+				case "B":
+					LastLine = Btiles[y][x].GetLline();
+					 FirstPart = LastLine.substring(0,5);
+					 Lastpart = LastLine.substring(6);
+					 LastLine = FirstPart + "B" + Lastpart;
+					Btiles[y][x].SetThirdLine(LastLine);
+				break;
+				}
+				
+			}
+		}
+		TextModeBoard();
+		
 	}
 	
 }

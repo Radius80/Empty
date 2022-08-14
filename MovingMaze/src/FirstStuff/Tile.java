@@ -10,19 +10,23 @@ public class Tile
 	private String Lline;
 	private int Ygrid;
 	private int Xgrid;
-	
+	private int hasAdventurer;
+	private String Tcode;
 	public Tile()
 	{
 		
 	}
 	public Tile(String Bcode, Boolean cn, int Yg, int Xg)
 	{
-		
+		Tcode = Bcode;
 		NESW = new Sides(Integer.parseInt(Bcode.substring(0, 1)),Integer.parseInt(Bcode.substring(1, 2)),Integer.parseInt(Bcode.substring(2, 3)),Integer.parseInt(Bcode.substring(3, 4)));
 		relic = null;
 		CanRotate = cn;
 		Ygrid = Yg;
 		Xgrid = Xg;
+		Fline = "";
+		Sline = "";
+		Lline = "";
 	}
 	public String toString()
 	{
@@ -120,12 +124,20 @@ public class Tile
 		+ 		"|       |": middle = "╝";
 		break;
 		}
-				TxtMode = firstLine + "\n"
+				if(!Fline.contains("G") &&! Fline.contains("Y") &&! Lline.contains("R") &&! Lline.contains("B"))
+				{
+					Fline = firstLine;
+					Sline= WestPart+ middle   + EastPart;
+					Lline = ThirdLine;
+				}
+				else
+				{
+					Fline = Fline;
+				}
+				
+				TxtMode = Fline + "\n"
 						+ WestPart+ middle   + EastPart +"\n"
-						+ThirdLine;
-				Fline = firstLine;
-				Sline= WestPart+ middle   + EastPart;
-				Lline = ThirdLine;
+						+Lline;
 	return TxtMode ;	
 	}
 	
@@ -142,6 +154,58 @@ public class Tile
 	public String GetLline()
 	{
 		return Lline;
+	}
+	
+	public void SetFirstLine(String fl)
+	{
+		Fline = fl;
+	}
+	
+	public void SetSecondLine(String Sl)
+	{
+		Sline = Sl;
+	}
+	
+	public void SetThirdLine(String ll)
+	{
+		Lline = ll;
+	}
+	public String GetTcode()
+	{
+	return Tcode;	
+	}
+	public Sides getSides()
+	{
+		return NESW;
+	}
+	public void SetSides(Sides SNESW)
+	{
+		NESW = SNESW;
+	}
+	public void SetBSides(boolean[] b)
+	{
+		NESW.SetE(0);
+		NESW.SetN(0);
+		NESW.SetS(0);
+		NESW.SetW(0);
+		
+		if(b[0])
+		{
+			NESW.SetN(1);
+		}
+		if(b[1])
+		{
+			NESW.SetE(1);
+		}
+		if(b[2])
+		{
+			NESW.SetS(1);
+		}
+		if(b[3])
+		{
+			NESW.SetW(1);
+		}
+		Tcode = NESW.getN() + "" + NESW.getE() + "" + NESW.getS() + "" + NESW.getW() + "" +Tcode.substring(4,6);
 	}
 	
 }

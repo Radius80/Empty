@@ -16,7 +16,12 @@ private	int 	NORTH, EAST, SOUTH, WEST;
 		 SOUTH = s;
 		 WEST = w;
 	 }
-	 public int getN() 
+	 public Sides()
+	 {
+		 
+	 }
+	 
+	public int getN() 
 	 {
 		 return NORTH;
 	 }
@@ -31,5 +36,22 @@ private	int 	NORTH, EAST, SOUTH, WEST;
 	 public int getW() 
 	 {
 		 return WEST;
+	 }
+	 
+	 public void SetN(int n)
+	 {
+		 NORTH = n;
+	 }
+	 public void SetE(int e)
+	 {
+		 EAST = e;
+	 }
+	 public void SetS(int s)
+	 {
+		 SOUTH = s;
+	 }
+	 public void SetW(int w)
+	 {
+		 WEST = w;
 	 }
 }
