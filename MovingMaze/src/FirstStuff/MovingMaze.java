@@ -25,14 +25,16 @@ public class MovingMaze {
  * 
  */
 	public static void main(String[] args) {
-	int Twidth = 0,Theight=0,QuRelics = 0, TotalRcollected = 0;  
+	int Twidth = 0,Theight=0,QuRelics = 0, TotalRcollected = 0, plr =0;  
 	boolean nextPhaze = false;
 	boolean repeat = true;
 	String prompt = "";
 	String RnSphazeI = "";
 	String movePhaze = "";
+	String Score = "";
 	  boolean bR[] = {false, false, false, false};
 	  boolean NewSlideTile[] = {false, false, false, false};
+	  boolean CanMID = false, AdventuresPresent = false;
 				String BoardString = args[0];
 				String mode = args[1];
 				
@@ -82,168 +84,237 @@ public class MovingMaze {
 				+ "");
 		GameState gs = new GameState(gameBoard,flTile, Theight, Twidth);
 		gs.EnterTheAdventurers();
-		System.out.println(gs);
+	
 		
 		//System.out.print("┌───────┐\n" + flTile + "\n└───────┘\n\n");
 		Adventurer Adv[] = gs.GetAdventurers();
-		String Score = "Relics collected /" +TotalRcollected+ "\n"
-				+ "- Green  "+Adv[0].GetScore() +"\n"
-				+ "- Yellow "+Adv[1].GetScore() + "\n"
-				+ "- Red    " +Adv[2].GetScore() +"\n"
-				+ "- Blue   " +Adv[3].GetScore();
-		prompt = "Rotate and slide the floating tile:";
+		while (plr <4 && repeat)
+		{
+		System.out.println(gs);
+		prompt = "Rotate and slide the floating tile:";///////////////////////////////////////////////////////////////////////////////////////////////////SLiding Phaze
 		
-			System.out.println(Adv[0].GetFullColorname() +" " + prompt);
+			System.out.println("[" + Adv[plr].GetFullColorname() +"] " + prompt);
 		RnSphazeI = StdIn.readString();
-			
-			if(RnSphazeI.length() == 1)
-			{
-				switch(RnSphazeI)
-				{
-				case "r": 
-				prompt = "Rotating right";
-				 bR = rotateTileClockwise(flTile.GetTcode());
-				flTile.SetBSides(bR);
-				gs = new GameState(gameBoard,flTile,Theight,Twidth);
-				break;
-				case "l": 
-				prompt = "Rotating left";
-				bR = rotateTileCounterclockwise(flTile.GetTcode());
-				//System.out.println(bR[0] + " " + bR[1] + " " +bR[2] + " "+bR[3]);
-				flTile.SetBSides(bR);
-				gs = new GameState(gameBoard, flTile, Theight, Twidth);
-				break;
-				}
-			}
-			else if (RnSphazeI.length() == 2)
-			{
-				prompt = "> Inserting at " + RnSphazeI + ".";
-				//printCodes(GBFs, Theight, Twidth);
-				 NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
-				flTile.SetBSides(NewSlideTile);
-				//System.out.println("");
-				//printCodes(GBFs, Theight, Twidth);
-				gameBoard = new Board(GBFs, Twidth, Theight);
-				gameBoard.CreateBoardMap();
-				gs = new GameState(gameBoard, flTile, Theight, Twidth);
-				
-				nextPhaze = true;
-			}
-			else
-			{
-				repeat = false;
-				System.out.println("> Game has been quit.");
-				Score = "Relics collected /" +TotalRcollected+ ":\n"
-						+ "- Green  "+Adv[0].GetScore() +"\n"
-						+ "- Yellow "+Adv[1].GetScore() + "\n"
-						+ "- Red    " +Adv[2].GetScore() +"\n"
-						+ "- Blue   " +Adv[3].GetScore();
-				prompt = "Rotate and slide the floating tile:";
-				System.out.println(Score);
-			}
-			while(!nextPhaze && repeat)
-			{
-				System.out.println("> " + prompt   );
-				System.out.println(gs);
-				prompt = "Rotate and slide the floating tile:";
-				
-				System.out.println(Adv[0].GetFullColorname() +" " + prompt);
-				RnSphazeI = StdIn.readString();
-				
-				if(RnSphazeI.length() == 1)
-				{
-					switch(RnSphazeI)
+		
+					if(RnSphazeI.length() == 1)
 					{
-					case "r":
-					prompt = "Rotating right";
-					bR = rotateTileClockwise(flTile.GetTcode());
-					flTile.SetBSides(bR);
-					gs = new GameState(gameBoard,flTile,Theight,Twidth);
-					break;
-					case "l": 
-					prompt = "Rotating left";
-					bR = rotateTileCounterclockwise(flTile.GetTcode());
-					flTile.SetBSides(bR);
-					gs = new GameState(gameBoard, flTile, Theight, Twidth);
-					break;
+						switch(RnSphazeI)
+						{
+						case "r": 
+						prompt = "Rotating right";
+						 bR = rotateTileClockwise(flTile.GetTcode());
+						flTile.SetBSides(bR);
+						gs = new GameState(gameBoard,flTile,Theight,Twidth);
+						break;
+						case "l": 
+						prompt = "Rotating left";
+						bR = rotateTileCounterclockwise(flTile.GetTcode());
+						//System.out.println(bR[0] + " " + bR[1] + " " +bR[2] + " "+bR[3]);
+						flTile.SetBSides(bR);
+						gs = new GameState(gameBoard, flTile, Theight, Twidth);
+						break;
+						}
 					}
-				}
-				else if (RnSphazeI.length() == 2)
-				{
-					
-					nextPhaze = true;
-				}
-				else
-				{
-					repeat = false;
-				}
-			}
-			
-			if(repeat)
-			{
-				prompt = "> Inserting at " + RnSphazeI + ".";
-				
-				System.out.println(prompt);
-				//flTile.SetBSides(NewSlideTile);
-				//System.out.println("");
-				//printCodes(GBFs, Theight, Twidth);
-				
-				
-				System.out.println(gs);
-			}
-			nextPhaze= false;
-			while(!nextPhaze && repeat)
-			{
-				
-				prompt = Adv[0].GetFullColorname() + " Move your adventurer:";
-				System.out.println(prompt);
-				movePhaze = StdIn.readString();
-				if(movePhaze.length() == 1)
-				{
-					switch (movePhaze)
+					else if (RnSphazeI.length() == 2)
 					{
-					case "n":
-						prompt = "> Moving north";
-						break;
-					case "e":
-						prompt = "> Moving east";
-						break;	
-					case "s":
-						prompt = "> Moving south";
-						break;
-					case "w":
-						prompt = "> Moving west";
-						break;
+						prompt = "Inserting at " + RnSphazeI + ".";
+						//printCodes(GBFs, Theight, Twidth);
+						 //NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
+						//flTile.SetBSides(NewSlideTile);
+						//System.out.println("");
+						//printCodes(GBFs, Theight, Twidth);
+						//gameBoard = new Board(GBFs, Twidth, Theight);
+						//gameBoard.CreateBoardMap();
+						//gs = new GameState(gameBoard, flTile, Theight, Twidth);
+						//gs.EnterTheAdventurers();
+						nextPhaze = false;
+						
 					}
-				}
-					else if(movePhaze.equals("done"))
+					else if (RnSphazeI.equals("done"))
 					{
 						nextPhaze = true;
-						prompt = "";
+						
+					}
+					else 
+					{
+						repeat = false;
 						break;
 					}
-						else if (movePhaze.equals("quit"))
+					while(!nextPhaze && repeat)
+					{
+						if (RnSphazeI.length() == 2)
 						{
-							repeat = false;
-							System.out.println("> Game has been quit.");
-							Score = "Relics collected /" +TotalRcollected+ ":\n"
-									+ "- Green  "+Adv[0].GetScore() +"\n"
-									+ "- Yellow "+Adv[1].GetScore() + "\n"
-									+ "- Red    " +Adv[2].GetScore() +"\n"
-									+ "- Blue   " +Adv[3].GetScore();
-							prompt = "Rotate and slide the floating tile:";
-							System.out.println(Score);
 							break;
 						}
-				System.out.println(prompt + "\n" + gs);
-				
-				
+						System.out.println("> " + prompt   );
+						System.out.println(gs);
+						prompt = "Rotate and slide the floating tile:";
+						
+						System.out.println("[" +Adv[plr].GetFullColorname() +"] " + prompt);
+						RnSphazeI = StdIn.readString();
+						
+						if(RnSphazeI.length() == 1)
+						{
+							switch(RnSphazeI)
+							{
+							case "r":
+							prompt = "Rotating right";
+							bR = rotateTileClockwise(flTile.GetTcode());
+							flTile.SetBSides(bR);
+							gs = new GameState(gameBoard,flTile,Theight,Twidth);
+							break;
+							case "l": 
+							prompt = "Rotating left";
+							bR = rotateTileCounterclockwise(flTile.GetTcode());
+							flTile.SetBSides(bR);
+							gs = new GameState(gameBoard, flTile, Theight, Twidth);
+							break;
+							}
+						}
+						else if (RnSphazeI.length() == 2)
+						{
+							
+							break;
+						}
+						else
+						{
+							repeat = false;
+							break;
+						}
+						nextPhaze = false;
+					}
+					
+					if(repeat && !nextPhaze)
+					{
+						prompt = "> Inserting at " + RnSphazeI + ".";////////////////////////////////////////////////Moving phaze
+						
+						System.out.println(prompt);
+						 NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
+							flTile.SetBSides(NewSlideTile);
+							//System.out.println("");
+							//printCodes(GBFs, Theight, Twidth);
+							gameBoard = new Board(GBFs, Twidth, Theight);
+							gameBoard.CreateBoardMap();
+							gs = new GameState(gameBoard, flTile, Theight, Twidth);
+							if(!AdventuresPresent)
+							{
+							gs.EnterTheAdventurers();
+							gs.WarpMoveAdventurersOnSlidingTile(RnSphazeI, Adv);
+							AdventuresPresent = true;
+							}
+							else
+							{
+								gs.EnterTheAdventurers();
+								gs.MoveAdventurers(Adv);
+								gs.WarpMoveAdventurersOnSlidingTile(RnSphazeI, Adv);
+								gs.MoveAdventurers(Adv);
+								
+							}
+							
+						//flTile.SetBSides(NewSlideTile);
+						//System.out.println("");
+						//printCodes(GBFs, Theight, Twidth);
+						
+						
+						System.out.println(gs);
+						nextPhaze= false;
+					}
+					
+					while(!nextPhaze && repeat)
+					{
+						
+						prompt = "[" + Adv[plr].GetFullColorname() + "] Move your adventurer:";
+						System.out.println(prompt);
+						movePhaze = StdIn.readString();
+						
+						if(movePhaze.length() == 1)
+						{
+						char  cardi = movePhaze.charAt(0);
+						//System.out.println(cardi);
+							switch (cardi)
+							{
+							case 'n':
+								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() -1][Adv[plr].GetX()], 'n'))
+								{
+									System.out.println("> Moving north");
+									Adv[plr].MoveNorth();
+									gs.EnterTheAdventurers();
+									gs.MoveAdventurers(Adv);
+								}
+								break;
+							case 'e':
+								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() ][Adv[plr].GetX()+1], 'e'))
+								{
+									System.out.println("> Moving east");
+									Adv[plr].MoveEast();
+									gs.EnterTheAdventurers();
+									gs.MoveAdventurers(Adv);
+								}
+								break;	
+							case 's'://GBFs[Adv[0].GetY()][Adv[0].GetX()]
+								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() + 1][Adv[plr].GetX()], 's'))
+								{
+									System.out.println("> Moving south");
+									Adv[plr].MoveSouth();
+									gs.EnterTheAdventurers();
+									gs.MoveAdventurers(Adv);
+								}
+								
+								break;
+							case 'w':
+								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() ][Adv[plr].GetX()-1], 'w'))
+								{
+									System.out.println("> Moving west");
+									Adv[plr].MoveWest();
+									gs.EnterTheAdventurers();
+									gs.MoveAdventurers(Adv);
+								}
+								break;
+							}
+						}
+							else if(movePhaze.equals("done"))
+							{
+								nextPhaze = true;
+								prompt = "";
+								break;
+							}
+								else if (movePhaze.equals("quit"))
+								{
+									repeat = false;
+									
+									break;
+								}
+						System.out.println( "\n" + gs);
+						
+						
+					}
+					if (repeat && nextPhaze)
+					{
+					System.out.println("> End of " + Adv[plr].GetFullColorname() + "'s turn");	
+					Score = "Relics collected /" +TotalRcollected+ ":\n"
+							+ "- Green  "+Adv[0].GetScore() +"\n"
+							+ "- Yellow "+Adv[1].GetScore() + "\n"
+							+ "- Red    " +Adv[2].GetScore() +"\n"
+							+ "- Blue   " +Adv[3].GetScore();
+					prompt = "Rotate and slide the floating tile:";
+					System.out.println(Score);
+					plr++;
+					}
+					else
+					{
+						repeat = false;
+								break;
+					}
+			
 			}
-			
-			
-			
-				
-		
+			System.out.println("> Game has been quit.");	
+			Score = "Relics collected /" +TotalRcollected+ ":\n"
+					+ "- Green  "+Adv[0].GetScore() +"\n"
+					+ "- Yellow "+Adv[1].GetScore() + "\n"
+					+ "- Red    " +Adv[2].GetScore() +"\n"
+					+ "- Blue   " +Adv[3].GetScore();
+			prompt = "Rotate and slide the floating tile:";
+			System.out.println(Score);
 		
 	}//End Main//////////////////////////////////////////////////////////////////////////////////////////////
 	
@@ -416,7 +487,42 @@ public class MovingMaze {
     }
 
     public static boolean canMoveInDirection(String curTileEncoding, String newTileEncoding, char dir) {
-        return false; // TODO
+        boolean canmove = false;
+        Sides CodeCurSides = new Sides(curTileEncoding);
+        Sides CodeNewSides = new Sides(newTileEncoding);
+        switch(dir)
+        {
+        case 'n': 
+	        if(CodeCurSides.getN()==1 && CodeNewSides.getS() == 1)
+	        {
+	        canmove = true;	
+	        }
+	    
+        break;
+        case 'e': 
+	        if(CodeCurSides.getE()==1 && CodeNewSides.getW() == 1)
+	        {
+	        canmove = true;	
+	        }
+	    
+        break;
+        case 's': 
+	        if(CodeCurSides.getS()==1 && CodeNewSides.getN() == 1)
+	        {
+	        canmove = true;	
+	        }
+	    
+        break;
+        case 'w': 
+	        if(CodeCurSides.getW()==1 && CodeNewSides.getE() == 1)
+	        {
+	        canmove = true;	
+	        }
+	    
+        break;
+        }
+    	return canmove; // TODO
+        
     }
 
     public static boolean canMoveAlongPath(String[][] mazeTileEncodings, char[] steps) {

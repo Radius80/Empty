@@ -16,16 +16,16 @@ public class Adventurer {
 		 switch (c)
 		 {
 		 case "G":
-			 colorFullname = "[Green]";
+			 colorFullname = "Green";
 			 break;
 		 case "Y":
-		 	colorFullname = "[Yellow]";
+		 	colorFullname = "Yellow";
 		 	break;
 		 case "R":
-			 	colorFullname = "[Red]";
+			 	colorFullname = "Red";
 			 	break;
 		 case "B":
-			 	colorFullname = "[Blue]";
+			 	colorFullname = "Blue";
 			 	break;
 		 }
 		 Score = 0;
@@ -41,6 +41,14 @@ public class Adventurer {
 		return Xgrid;
 	}
 	
+	public void setX(int Xgrid)
+	{
+		this.Xgrid = Xgrid;
+	}
+	public void setY(int Ygrid)
+	{
+		this.Ygrid = Ygrid;
+	}
 	public String GetColor()
 	{
 		return color;
@@ -49,7 +57,25 @@ public class Adventurer {
 	{
 		return colorFullname;
 	}
+	public void MoveSouth()
+	{
+		Ygrid++;
+	}
 	
+	public void MoveNorth()
+	{
+		Ygrid--;
+	}
+	
+	public void MoveEast()
+	{
+		Xgrid++;
+	}
+	
+	public void MoveWest()
+	{
+		Xgrid--;
+	}
 	public void RewardPoints()
 	{
 		

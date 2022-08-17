@@ -206,6 +206,36 @@ public class Board {
 	{
 		
 		Gridpos = gp;
+		for(int i = 0 ; i < Bheight; i++)//Whipe board
+		{
+			for (int j = 0 ; j < Bwidth; j ++ )
+			{
+				String firstline = "";
+				String LastLine = "";
+				String FirstPart = "";
+				String Lastpart = "";
+				firstline = Btiles[i][j].GetFIRSTLine();
+				FirstPart = firstline.substring(0,2);
+				Lastpart = firstline.substring(3);
+				firstline = FirstPart + " " + Lastpart;
+			Btiles[i][j].SetFirstLine(firstline);
+				firstline = Btiles[i][j].GetFIRSTLine();
+				FirstPart = firstline.substring(0,6);
+				Lastpart = firstline.substring(7);
+				firstline = FirstPart + " " + Lastpart;
+			Btiles[i][j].SetFirstLine(firstline);
+				LastLine = Btiles[i][j].GetLline();
+				FirstPart = LastLine.substring(0,2);
+				Lastpart = LastLine.substring(3);
+				LastLine = FirstPart + " " + Lastpart;
+			Btiles[i][j].SetThirdLine(LastLine);
+				LastLine = Btiles[i][j].GetLline();
+				FirstPart = LastLine.substring(0,6);
+				Lastpart = LastLine.substring(7);
+				LastLine = FirstPart + " " + Lastpart;
+				Btiles[i][j].SetThirdLine(LastLine);
+			}
+		}
 		for(int y = 0 ; y < Bheight; y++)
 		{
 			for (int x = 0 ; x < Bwidth; x ++ )
@@ -239,8 +269,8 @@ public class Board {
 				break;
 				case "B":
 					LastLine = Btiles[y][x].GetLline();
-					 FirstPart = LastLine.substring(0,5);
-					 Lastpart = LastLine.substring(6);
+					 FirstPart = LastLine.substring(0,6);
+					 Lastpart = LastLine.substring(7);
 					 LastLine = FirstPart + "B" + Lastpart;
 					Btiles[y][x].SetThirdLine(LastLine);
 				break;

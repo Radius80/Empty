@@ -16,6 +16,14 @@ private	int 	NORTH, EAST, SOUTH, WEST;
 		 SOUTH = s;
 		 WEST = w;
 	 }
+	 
+	 public Sides(String Tcode)
+	 {
+		 NORTH = Integer.parseInt(Tcode.substring(0, 1));
+		 EAST =  Integer.parseInt(Tcode.substring(1, 2));
+		 SOUTH =  Integer.parseInt(Tcode.substring(2, 3));
+		 WEST =  Integer.parseInt(Tcode.substring(3, 4));
+	 }
 	 public Sides()
 	 {
 		 
@@ -54,4 +62,5 @@ private	int 	NORTH, EAST, SOUTH, WEST;
 	 {
 		 WEST = w;
 	 }
+	
 }
