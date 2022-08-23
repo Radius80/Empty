@@ -76,12 +76,18 @@ public class Adventurer {
 	{
 		Xgrid--;
 	}
-	public void RewardPoints()
+	public void RewardPoint()
 	{
-		
+		Score++;
 	}
 	public int GetScore()
 	{
 		return Score;
+	}
+
+	public void initializeScore() 
+	{
+	Score = 0;	
+		
 	}
 }

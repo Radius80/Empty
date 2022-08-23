@@ -4,7 +4,7 @@ public class Tile
 {
 	private Sides NESW;
 	private Relic relic;
-	private boolean CanRotate;
+	private boolean HasRelic;
 	private String Fline;
 	private String Sline;
 	private String Lline;
@@ -16,20 +16,38 @@ public class Tile
 	{
 		
 	}
-	public Tile(String Bcode, Boolean cn, int Yg, int Xg)
+	public Tile(String Bcode, int Yg, int Xg)
 	{
 		Tcode = Bcode;
 		NESW = new Sides(Integer.parseInt(Bcode.substring(0, 1)),Integer.parseInt(Bcode.substring(1, 2)),Integer.parseInt(Bcode.substring(2, 3)),Integer.parseInt(Bcode.substring(3, 4)));
-		relic = null;
-		CanRotate = cn;
+		if(!Bcode.substring(4,6).equals("xx"))
+		{
+			HasRelic = true;
+		}
 		Ygrid = Yg;
 		Xgrid = Xg;
 		Fline = "";
 		Sline = "";
 		Lline = "";
 	}
+	
+	public void SetRelic(int rYgrid, int rXgrid , String BGFcode)
+	{
+		relic = new Relic(BGFcode,rYgrid,rXgrid);
+	}
+	
+	public boolean HASRELIC()
+	{
+		return HasRelic;
+	}
+	public Relic getRelic()
+	{
+		return relic;
+	}
+	
 	public String toString()
 	{
+		
 		String TxtMode= "";
 		String firstLine = "";
 		String SecondLine = "";
@@ -124,6 +142,14 @@ public class Tile
 		+ 		"|       |": middle = "╝";
 		break;
 		}
+		if(HasRelic )
+		{
+			if(relic.IsActive())
+			{
+				middle = relic.getColor();
+			}
+			
+		}
 				if(!Fline.contains("G") &&! Fline.contains("Y") &&! Lline.contains("R") &&! Lline.contains("B"))
 				{
 					Fline = firstLine;
@@ -140,6 +166,7 @@ public class Tile
 						+Lline;
 	return TxtMode ;	
 	}
+	
 	
 	public String GetFIRSTLine()
 	{

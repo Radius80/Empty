@@ -25,16 +25,19 @@ public class MovingMaze {
  * 
  */
 	public static void main(String[] args) {
-	int Twidth = 0,Theight=0,QuRelics = 0, TotalRcollected = 0, plr =0;  
+	int Twidth = 0,Theight=0,QuRelics = 0, TotalRcollected = 0, plr =0;
+	
 	boolean nextPhaze = false;
 	boolean repeat = true;
 	String prompt = "";
 	String RnSphazeI = "";
 	String movePhaze = "";
 	String Score = "";
+	String exitPoint= "";
 	  boolean bR[] = {false, false, false, false};
 	  boolean NewSlideTile[] = {false, false, false, false};
 	  boolean CanMID = false, AdventuresPresent = false;
+	  char relicC= ' ';
 				String BoardString = args[0];
 				String mode = args[1];
 				
@@ -47,10 +50,11 @@ public class MovingMaze {
 			Theight = Integer.parseInt(sizez.substring(2));
 			QuRelics = Integer.parseInt(MSin.readLine());
 			//System.out.println(Twidth + " " + Theight + " " + QuRelics);
-			Tile flTile = new Tile(MSin.readLine(),true,-1,-1);
+			Tile flTile = new Tile(MSin.readLine(),-1,-1);
+			
 			//System.out.println(flTile);
 			String GBFs[][] = new String [Theight][Twidth];
-			
+			String RelicPOs[][] =new String [Theight][Twidth]; 
 		//Tile[][] mmTiles = new Tile[Theight][Twidth];
 		
 		for(int y = 0; y <Theight; y ++)
@@ -59,12 +63,14 @@ public class MovingMaze {
 			for(int x = 0; x < Twidth; x ++)
 			{
 				GBFs[y][x] = GBline.substring(0, 6);
+				
 				if(x< Twidth -1 )
 				{
 				GBline = GBline.substring( 7);
 				}
 				//System.out.print(GBFs[y][x]);
 			}
+			System.out.println();
 			//System.out.println("\n");
 		}
 		
@@ -72,7 +78,14 @@ public class MovingMaze {
 		
 		
 		Board gameBoard = new Board(GBFs, Twidth, Theight);
+		Adventurer Adv[] = new Adventurer[4];
+		GameState Sgs = new GameState();
+		Sgs.StartAllAdventurers(Adv);
 		gameBoard.CreateBoardMap();
+		gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+		
+		gameBoard.TextModeBoard();
+		//gameBoard.PrintRelicGrid();
 		int i = 7;
 		int y = 3;
 		int div = i/y;
@@ -83,11 +96,14 @@ public class MovingMaze {
 				+ "--------------------------------------------------\n"
 				+ "");
 		GameState gs = new GameState(gameBoard,flTile, Theight, Twidth);
-		gs.EnterTheAdventurers();
+		gs.EnterTheAdventurersAndRelics();
 	
 		
 		//System.out.print("┌───────┐\n" + flTile + "\n└───────┘\n\n");
-		Adventurer Adv[] = gs.GetAdventurers();
+		 Adv = gs.GetAdventurers();
+		
+		gs.StartAllAdventurers(Adv);
+		//gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
 		while (plr <4 && repeat)
 		{
 		System.out.println(gs);
@@ -117,16 +133,10 @@ public class MovingMaze {
 					}
 					else if (RnSphazeI.length() == 2)
 					{
-						prompt = "Inserting at " + RnSphazeI + ".";
-						//printCodes(GBFs, Theight, Twidth);
-						 //NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
-						//flTile.SetBSides(NewSlideTile);
-						//System.out.println("");
-						//printCodes(GBFs, Theight, Twidth);
-						//gameBoard = new Board(GBFs, Twidth, Theight);
-						//gameBoard.CreateBoardMap();
-						//gs = new GameState(gameBoard, flTile, Theight, Twidth);
-						//gs.EnterTheAdventurers();
+						RnSphazeI = IsNotOddLoop(RnSphazeI, Adv[plr].GetFullColorname());
+						RnSphazeI = IsNotExitPoint(RnSphazeI, exitPoint,Adv[plr].GetFullColorname() );
+						exitPoint = setExitPoint(RnSphazeI);
+						
 						nextPhaze = false;
 						
 					}
@@ -142,12 +152,20 @@ public class MovingMaze {
 					}
 					while(!nextPhaze && repeat)
 					{
-						if (RnSphazeI.length() == 2)
+						
+						if (RnSphazeI.length() == 2 )
 						{
-							break;
+							
+							
+								break;
+							
+							
 						}
+						if(RnSphazeI.length() == 1)
+						{
 						System.out.println("> " + prompt   );
 						System.out.println(gs);
+						}
 						prompt = "Rotate and slide the floating tile:";
 						
 						System.out.println("[" +Adv[plr].GetFullColorname() +"] " + prompt);
@@ -173,8 +191,12 @@ public class MovingMaze {
 						}
 						else if (RnSphazeI.length() == 2)
 						{
-							
+							RnSphazeI = IsNotOddLoop(RnSphazeI, Adv[plr].GetFullColorname());
+							RnSphazeI = IsNotExitPoint(RnSphazeI, exitPoint, Adv[plr].GetFullColorname());
+							exitPoint = setExitPoint(RnSphazeI);
 							break;
+							
+							
 						}
 						else
 						{
@@ -189,22 +211,30 @@ public class MovingMaze {
 						prompt = "> Inserting at " + RnSphazeI + ".";////////////////////////////////////////////////Moving phaze
 						
 						System.out.println(prompt);
-						 NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
-							flTile.SetBSides(NewSlideTile);
+						relicC = slideTileIntoMaze2(GBFs, flTile.GetTcode(), RnSphazeI);
+						System.out.println(relicC); 
+						NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
+						 	
+						 	flTile.SetBSides(NewSlideTile);
+							
+							
 							//System.out.println("");
 							//printCodes(GBFs, Theight, Twidth);
 							gameBoard = new Board(GBFs, Twidth, Theight);
 							gameBoard.CreateBoardMap();
+							gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+							gameBoard.TextModeBoard();
 							gs = new GameState(gameBoard, flTile, Theight, Twidth);
 							if(!AdventuresPresent)
 							{
-							gs.EnterTheAdventurers();
+							gs.EnterTheAdventurersAndRelics();
+							gs.MoveAdventurers(Adv);
 							gs.WarpMoveAdventurersOnSlidingTile(RnSphazeI, Adv);
 							AdventuresPresent = true;
 							}
 							else
 							{
-								gs.EnterTheAdventurers();
+								gs.EnterTheAdventurersAndRelics();
 								gs.MoveAdventurers(Adv);
 								gs.WarpMoveAdventurersOnSlidingTile(RnSphazeI, Adv);
 								gs.MoveAdventurers(Adv);
@@ -222,69 +252,114 @@ public class MovingMaze {
 					
 					while(!nextPhaze && repeat)
 					{
-						
+						//gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+						boolean Nocardi =false;
+						while(!Nocardi)
+						{
 						prompt = "[" + Adv[plr].GetFullColorname() + "] Move your adventurer:";
 						System.out.println(prompt);
 						movePhaze = StdIn.readString();
+						movePhaze = IsTryingToleaveBoard(movePhaze,Adv[plr].GetFullColorname() , Theight, Twidth, Adv[plr].GetY(), Adv[plr].GetX());
 						
-						if(movePhaze.length() == 1)
-						{
-						char  cardi = movePhaze.charAt(0);
-						//System.out.println(cardi);
-							switch (cardi)
+							if(movePhaze.length() == 1)
 							{
-							case 'n':
-								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() -1][Adv[plr].GetX()], 'n'))
+							char  cardi = movePhaze.charAt(0);
+							//System.out.println(cardi);
+							
+								switch (cardi)
 								{
-									System.out.println("> Moving north");
-									Adv[plr].MoveNorth();
-									gs.EnterTheAdventurers();
-									gs.MoveAdventurers(Adv);
-								}
-								break;
-							case 'e':
-								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() ][Adv[plr].GetX()+1], 'e'))
-								{
-									System.out.println("> Moving east");
-									Adv[plr].MoveEast();
-									gs.EnterTheAdventurers();
-									gs.MoveAdventurers(Adv);
-								}
-								break;	
-							case 's'://GBFs[Adv[0].GetY()][Adv[0].GetX()]
-								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() + 1][Adv[plr].GetX()], 's'))
-								{
-									System.out.println("> Moving south");
-									Adv[plr].MoveSouth();
-									gs.EnterTheAdventurers();
-									gs.MoveAdventurers(Adv);
-								}
-								
-								break;
-							case 'w':
-								if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() ][Adv[plr].GetX()-1], 'w'))
-								{
-									System.out.println("> Moving west");
-									Adv[plr].MoveWest();
-									gs.EnterTheAdventurers();
-									gs.MoveAdventurers(Adv);
-								}
-								break;
-							}
-						}
-							else if(movePhaze.equals("done"))
-							{
-								nextPhaze = true;
-								prompt = "";
-								break;
-							}
-								else if (movePhaze.equals("quit"))
-								{
-									repeat = false;
-									
+								case 'n':
+									if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() -1][Adv[plr].GetX()], 'n'))
+									{
+										
+										System.out.println("> Moving north");
+										Adv[plr].MoveNorth();
+										
+										gs.MoveAdventurers(Adv);
+									}
+									else
+									{
+										Nocardi = true;
+									}
+									break;
+								case 'e':
+									if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() ][Adv[plr].GetX()+1], 'e'))
+									{
+										System.out.println("> Moving east");
+										Adv[plr].MoveEast();
+										
+										gs.MoveAdventurers(Adv);
+									}
+									else
+									{
+									Nocardi = true;
+									}
+									break;	
+								case 's'://GBFs[Adv[0].GetY()][Adv[0].GetX()]
+									if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() + 1][Adv[plr].GetX()], 's'))
+									{
+										System.out.println("> Moving south");
+										Adv[plr].MoveSouth();
+										
+										gs.MoveAdventurers(Adv);
+									}
+									else
+									{
+										Nocardi = true;
+									}
+									break;
+								case 'w':
+									if (canMoveInDirection(GBFs[Adv[plr].GetY()][Adv[plr].GetX()], GBFs[Adv[plr].GetY() ][Adv[plr].GetX()-1], 'w'))
+									{
+										System.out.println("> Moving west");
+										Adv[plr].MoveWest();
+										
+										gs.MoveAdventurers(Adv);
+									}
+									else
+									{
+										Nocardi = true;
+									}
 									break;
 								}
-						System.out.println( "\n" + gs);
+							}
+								else if(movePhaze.equals("done"))
+								{
+									nextPhaze = true;
+									prompt = "";
+									break;
+								}
+									else if (movePhaze.equals("quit"))
+									{
+										repeat = false;
+										
+										break;
+									}
+							
+							if(!Nocardi)
+							{
+								System.out.println( "\n" + gs);
+								break;
+							}
+							else
+							{
+							System.out.println("Cannot move "+ Adv[plr].GetFullColorname() +": no path.");	
+							}
+							
+						}
+						if(movePhaze.equals("done"))
+						{
+							nextPhaze = true;
+							prompt = "";
+							break;
+						}
+							else if (movePhaze.equals("quit"))
+							{
+								repeat = false;
+								
+								break;
+							}
+						
 						
 						
 					}
@@ -299,6 +374,10 @@ public class MovingMaze {
 					prompt = "Rotate and slide the floating tile:";
 					System.out.println(Score);
 					plr++;
+						if(plr > 3)
+						{
+							plr = 0;
+						}
 					}
 					else
 					{
@@ -538,5 +617,204 @@ public class MovingMaze {
     		}
     		System.out.println("");
     	}
+    }
+    public static String IsNotOddLoop(String slCode, String AdName)
+    {
+    	
+    	boolean valid = false;
+    			while(!valid)
+    			{
+    				int odd = Integer.parseInt(slCode.substring(1, 2));
+    				if (odd % 2 == 0)
+    				{
+    				break;
+    				}
+    				if(slCode.equals("done"))
+    			    {
+    			    	break;
+    			    }
+    			    if(slCode.equals("quit"))
+    			    {
+    			    	break;
+    			    }
+    				else
+    				{
+    				System.out.println("Cannot slide into odd positions.");
+    				System.out.println("[" + AdName + "] Rotate and slide the floating tile:");
+    				slCode = StdIn.readString();
+    				}
+    			}
+    			return slCode;
+    }
+    public static String setExitPoint(String sI)
+    {
+    	String output= sI;
+    	String Cardinol = sI.substring(0, 1);
+    	String xORy = sI.substring(1,2);
+    	String CardinolO = "";
+    	if (Cardinol.equals("n") || Cardinol.equals("s"))
+        {
+       	 switch(Cardinol)
+       	 {
+       	 case "n":
+       		CardinolO = "s";
+       		 
+       		 break;
+       	 case "s":
+       		CardinolO = "n";
+       		 break;
+       	 }
+        }
+	        else if (Cardinol.equals("w")|| Cardinol.equals("e"))
+	        {
+	       	 switch(Cardinol)
+	       	 {
+	       	 case "w":
+	       	CardinolO = "e";
+	       		 
+	       		 break;
+	       	 case "e":
+	       	CardinolO = "w";	
+	       		 
+	       		 break;
+	       	 }
+        }
+    	output = CardinolO + xORy;
+    	return output;
+      }
+    	
+ 
+    public static String IsNotExitPoint(String slCode, String Xtpoint, String AvName)
+    {
+    	boolean EqualX = true;
+    		while(EqualX)
+    		{
+    		EqualX = !slCode.equals(Xtpoint);
+    			if(EqualX)
+    			{
+    				break;
+    			}
+    			if(slCode.equals("done"))
+    		    {
+    		    	break;
+    		    }
+    		    if(slCode.equals("quit"))
+    		    {
+    		    	break;
+    		    }
+    			else {
+    				System.out.println("Cannot slide into last exit point.");
+    				System.out.println("[" + AvName + "] Rotate and slide the floating tile:");
+    				slCode = StdIn.readString();
+    			}
+    		}
+    	return slCode;
+    }
+    public static String IsTryingToleaveBoard(String mCode, String AvName, int BH, int BW, int gY, int gX)
+    {
+    	boolean biggerThan = true;
+    	while(biggerThan)
+    	{
+		    	if (mCode.equals("n") || mCode.equals("s"))
+		        {
+		       	 switch(mCode)
+		       	 {
+		       	 case "n":
+		       		 	biggerThan = gY - 1 < 0;
+		       		 
+		       		 break;
+		       	 case "s":
+		       		 biggerThan = gY +1 >= BH;
+		       		 break;
+		       	 }
+		        }
+			        else if (mCode.equals("w")|| mCode.equals("e"))
+			        {
+			       	 switch(mCode)
+			       	 {
+			       	 case "w":
+			       	biggerThan =	gX - 1 <0; 
+			       		 
+			       		 break;
+			       	 case "e":
+			       		biggerThan = gX +1 >= BW;
+			       		 
+			       		 break;
+			       	 }
+		        }
+		    if(!biggerThan)
+		    {
+		    	break;
+		    }
+		    if(mCode.equals("done"))
+		    {
+		    	break;
+		    }
+		    if(mCode.equals("quit"))
+		    {
+		    	break;
+		    }
+		    else
+		    {
+		    	System.out.println("Cannot move "+AvName +": off the board.");
+		    	System.out.println("[" + AvName + "] Move your adventurer:" );
+		    	mCode = StdIn.readString();
+		    }
+    	}
+    	return mCode;
+    }
+    // ----------------------------------------------------------
+    // Second hand-in
+    public static boolean tileHasRelic(String tileEncoding) {
+        boolean THR = false;
+        String relicIndicator = tileEncoding.substring(4, 6);
+        if(!relicIndicator.equals("xx"))
+        {
+        THR = true;	
+        }
+        return THR;
+    }
+
+    public static char slideTileIntoMaze2(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
+       char output = ' ';
+       boolean slideIntoM[] = {false, false, false, false};
+       
+       String Cardinol = slidingIndicator.substring(0,1);
+       int xORy =Integer.parseInt( slidingIndicator.substring(1,2));
+       String placeHolderCode = "";
+       int Slwidth = mazeTileEncodings[1].length;
+       int Slheight = mazeTileEncodings.length;
+       
+       //System.out.println(Slwidth + " " + Slheight);
+	         if (Cardinol.equals("n") || Cardinol.equals("s"))
+	         {
+	        	 switch(Cardinol)
+	        	 {
+	        	 case "n":
+	        		 output = mazeTileEncodings[Slheight-1][xORy-1].substring(4).charAt(0);
+	        		 //floatingTileEncoding = mazeTileEncodings[Slheight][xORy];
+	        		 break;
+	        	 case "s":
+	        		 output = mazeTileEncodings[0][xORy-1].substring(4).charAt(0);
+	        		 //floatingTileEncoding = mazeTileEncodings[0][xORy];
+	        		 break;
+	        	 }
+	         }
+	         else if (Cardinol.equals("w")|| Cardinol.equals("e"))
+	         {
+	        	 switch(Cardinol)
+	        	 {
+	        	 case "w":
+	        		 output = mazeTileEncodings[xORy-1][Slwidth-1].substring(4).charAt(0);
+	        		 //floatingTileEncoding = mazeTileEncodings[xORy][Slwidth];
+	        		 break;
+	        	 case "e":
+	        		output = mazeTileEncodings[Slheight-1][xORy-1].substring(4).charAt(0);
+	        		//floatingTileEncoding =  mazeTileEncodings[Slheight][xORy];
+	        		break;
+	        	 }
+	         }
+	       
+    	return output; // TODO
     }
 }
