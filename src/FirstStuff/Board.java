@@ -9,9 +9,11 @@ public class Board {
 	private String[][] GBFcodes;
 	private String[] Blines;
 	private int Theight;
+	private int [] Stages;
 	private final int Bwidth;
 	private final int Bheight;
 	private String [][] Gridpos;
+	private String [][] RelicGridPOS;
 	
 	public Board(String[][] GBFcs, int Tw, int Th)
 	{
@@ -34,7 +36,9 @@ public class Board {
 		}
 		return output;
 	}
-	
+	/**
+	 * Creates a 2D array of Tile objects
+	 */
 	public void CreateBoardMap()
 	{
 		//System.out.println(GBFcodes[0][0]);
@@ -43,13 +47,110 @@ public class Board {
 				for (int x = 0 ; x < Bwidth; x ++ )
 				{
 					//Tile currentTile = new Tile(GBFcodes[y][x],false);
-					Btiles[y][x] = new Tile(GBFcodes[y][x],false,y,x);
+					boolean hasrelic = false;
+					Btiles[y][x] = new Tile(GBFcodes[y][x],y,x);
+					Btiles[y][x].SetRelic(y, x, GBFcodes[y][x] );
 					//System.out.println(currentTile);
 				}
 			}
 			
-			TextModeBoard();
+			
+			RelicGridPOS = new String[Bheight][Bwidth];
+			RelicGridPOS = CreateRelicGrid(Btiles,RelicGridPOS);
+			//Grid for relics will be make here
+			//TextModeBoard();
 	}
+	//public void getBtiles();
+	public Tile[][] getTileObects()
+	{
+		
+		return Btiles;
+	}
+	
+	public void setStages(int sone, int stwo, int sthree, int sfour)
+	{
+		
+		Stages = new int[4];
+		Stages[0] = sone+1;
+		Stages[1] = stwo +1;
+		Stages[2] = sthree + 1;
+		Stages[3] = sfour + 1;
+		for(int y = 0 ; y < Bheight; y++)
+		{
+			for (int x = 0 ; x < Bwidth; x ++ )
+			{
+				if(Btiles[y][x].HASRELIC())
+				{
+					switch(Btiles[y][x].getRelic().getColor())
+					{
+					case "g":
+						if(Btiles[y][x].getRelic().getNumber() == Stages[0])
+						{
+							Btiles[y][x].getRelic().SetActive(true);
+						}
+					break;
+					case "y":
+						if(Btiles[y][x].getRelic().getNumber() == Stages[1])
+						{
+							Btiles[y][x].getRelic().SetActive(true);
+						}
+					break;
+					case "r":
+						if(Btiles[y][x].getRelic().getNumber() == Stages[2])
+						{
+							Btiles[y][x].getRelic().SetActive(true);
+						}
+					break;
+					case "b":
+						if(Btiles[y][x].getRelic().getNumber() == Stages[3])
+						{
+							Btiles[y][x].getRelic().SetActive(true);
+						}
+					break;
+					}
+				}
+			}
+		}
+		
+	}
+	public void PrintRelicGrid()
+	{
+		for(int y = 0 ; y < Bheight; y++)
+		{
+			for (int x = 0 ; x < Bwidth; x ++ )
+			{
+			System.out.print(RelicGridPOS[y][x] + " ") ;	
+			}
+			System.out.println();
+		}
+	}
+	/**
+	 * Creates a square grid array representing the positions of the relics.
+	 * @param BoardTiles - The Tile array representing the tile objects
+	 * @param RelicGrid - Input 2D array 
+	 * @return A 2D array representing the position of the relics
+	 */
+	public String[][] CreateRelicGrid(Tile [][] BoardTiles, String[][] RelicGrid )
+	{
+		
+		for(int y = 0 ; y < Bheight; y++)
+		{
+			for (int x = 0 ; x < Bwidth; x ++ )
+			{
+				if(BoardTiles[y][x].HASRELIC())
+				{
+				RelicGrid[y][x] = BoardTiles[y][x].getRelic().getGridcode();	
+				}
+				else
+				{
+				RelicGrid[y][x] = "0";	
+				}
+			}
+		}
+		
+		return RelicGrid;
+	}
+	
 	public void TextModeBoard()
 	{
 		String gbl[] = MakegridLines();
@@ -244,36 +345,38 @@ public class Board {
 				String LastLine = "";
 				String FirstPart = "";
 				String Lastpart = "";
-				switch(gp[y][x])
+				
+				if(gp[y][x].contains("G"))
 				{
-				case "G":
 					firstline = Btiles[y][x].GetFIRSTLine();
 					FirstPart = firstline.substring(0,2);
 					Lastpart = firstline.substring(3);
 					firstline = FirstPart + "G" + Lastpart;
-				Btiles[y][x].SetFirstLine(firstline);		
-				break;
-				case "Y":
+					Btiles[y][x].SetFirstLine(firstline);
+				}
+				if(gp[y][x].contains("Y"))
+				{
 					firstline = Btiles[y][x].GetFIRSTLine();
 					 FirstPart = firstline.substring(0,6);
 					 Lastpart = firstline.substring(7);
 					firstline = FirstPart + "Y" + Lastpart;
-				Btiles[y][x].SetFirstLine(firstline);		
-				break;
-				case "R":
+					Btiles[y][x].SetFirstLine(firstline);	
+				}
+				if(gp[y][x].contains("R"))
+				{
 					LastLine = Btiles[y][x].GetLline();
 					 FirstPart = LastLine.substring(0,2);
 					 Lastpart = LastLine.substring(3);
 					 LastLine = FirstPart + "R" + Lastpart;
-				Btiles[y][x].SetThirdLine(LastLine);
-				break;
-				case "B":
+					 Btiles[y][x].SetThirdLine(LastLine);	
+				}
+				if(gp[y][x].contains("B"))
+				{
 					LastLine = Btiles[y][x].GetLline();
 					 FirstPart = LastLine.substring(0,6);
 					 Lastpart = LastLine.substring(7);
 					 LastLine = FirstPart + "B" + Lastpart;
 					Btiles[y][x].SetThirdLine(LastLine);
-				break;
 				}
 				
 			}
