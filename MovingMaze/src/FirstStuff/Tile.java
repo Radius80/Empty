@@ -35,7 +35,38 @@ public class Tile
 	{
 		relic = new Relic(BGFcode,rYgrid,rXgrid);
 	}
-	
+	public void SetFloatStage(int sone, int stwo, int sthree, int sfour)
+	{
+		
+					switch(relic.getColor())
+					{
+					case "g":
+						if(relic.getNumber() == sone +1)
+						{
+							relic.SetActive(true);
+						}
+					break;
+					case "y":
+						if(relic.getNumber() == stwo +1)
+						{
+							relic.SetActive(true);
+						}
+					break;
+					case "r":
+						if(relic.getNumber() == sthree +1)
+						{
+							relic.SetActive(true);
+						}
+					break;
+					case "b":
+						if(relic.getNumber() == sfour +1)
+						{
+							relic.SetActive(true);
+						}
+					break;
+					}
+				
+	}
 	public boolean HASRELIC()
 	{
 		return HasRelic;
@@ -234,5 +265,8 @@ public class Tile
 		}
 		Tcode = NESW.getN() + "" + NESW.getE() + "" + NESW.getS() + "" + NESW.getW() + "" +Tcode.substring(4,6);
 	}
-	
+	public void setTcode()
+	{
+		
+	}
 }

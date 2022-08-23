@@ -76,14 +76,17 @@ public class MovingMaze {
 		
 		//System.out.println(GBFs[1].length + " " +  GBFs.length);
 		
-		
+		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		Board gameBoard = new Board(GBFs, Twidth, Theight);
 		Adventurer Adv[] = new Adventurer[4];
 		GameState Sgs = new GameState();
 		Sgs.StartAllAdventurers(Adv);
 		gameBoard.CreateBoardMap();
 		gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
-		
+		if(tileHasRelic(flTile.GetTcode()))
+		{
+			flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+		}
 		gameBoard.TextModeBoard();
 		//gameBoard.PrintRelicGrid();
 		int i = 7;
@@ -211,8 +214,11 @@ public class MovingMaze {
 						prompt = "> Inserting at " + RnSphazeI + ".";////////////////////////////////////////////////Moving phaze
 						
 						System.out.println(prompt);
+						System.out.println(flTile.GetTcode());
 						relicC = slideTileIntoMaze2(GBFs, flTile.GetTcode(), RnSphazeI);
-						System.out.println(relicC); 
+						
+						System.out.println(flTile.GetTcode());
+						//System.out.println(relicC); 
 						NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
 						 	
 						 	flTile.SetBSides(NewSlideTile);
@@ -223,6 +229,10 @@ public class MovingMaze {
 							gameBoard = new Board(GBFs, Twidth, Theight);
 							gameBoard.CreateBoardMap();
 							gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+							if(tileHasRelic(flTile.GetTcode()))
+							{
+								flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+							}
 							gameBoard.TextModeBoard();
 							gs = new GameState(gameBoard, flTile, Theight, Twidth);
 							if(!AdventuresPresent)
@@ -792,11 +802,11 @@ public class MovingMaze {
 	        	 {
 	        	 case "n":
 	        		 output = mazeTileEncodings[Slheight-1][xORy-1].substring(4).charAt(0);
-	        		 //floatingTileEncoding = mazeTileEncodings[Slheight][xORy];
+	        		 floatingTileEncoding = mazeTileEncodings[Slheight-1][xORy-1];
 	        		 break;
 	        	 case "s":
 	        		 output = mazeTileEncodings[0][xORy-1].substring(4).charAt(0);
-	        		 //floatingTileEncoding = mazeTileEncodings[0][xORy];
+	        		 floatingTileEncoding = mazeTileEncodings[0][xORy-1];
 	        		 break;
 	        	 }
 	         }
@@ -806,15 +816,56 @@ public class MovingMaze {
 	        	 {
 	        	 case "w":
 	        		 output = mazeTileEncodings[xORy-1][Slwidth-1].substring(4).charAt(0);
-	        		 //floatingTileEncoding = mazeTileEncodings[xORy][Slwidth];
+	        		 floatingTileEncoding = mazeTileEncodings[xORy-1][Slwidth-1];
 	        		 break;
 	        	 case "e":
-	        		output = mazeTileEncodings[Slheight-1][xORy-1].substring(4).charAt(0);
-	        		//floatingTileEncoding =  mazeTileEncodings[Slheight][xORy];
+	        		output = mazeTileEncodings[xORy-1][0].substring(4).charAt(0);
+	        		floatingTileEncoding =  mazeTileEncodings[Slheight][xORy];
 	        		break;
 	        	 }
 	         }
 	       
     	return output; // TODO
     }
+		    public String GetNewFloatingCode(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
+		        String output = " ";
+		        
+		        String Cardinol = slidingIndicator.substring(0,1);
+		        int xORy =Integer.parseInt( slidingIndicator.substring(1,2));
+		        String placeHolderCode = "";
+		        int Slwidth = mazeTileEncodings[1].length;
+		        int Slheight = mazeTileEncodings.length;
+		        
+		        //System.out.println(Slwidth + " " + Slheight);
+		 	         if (Cardinol.equals("n") || Cardinol.equals("s"))
+		 	         {
+		 	        	 switch(Cardinol)
+		 	        	 {
+		 	        	 case "n":
+		 	        		 output = mazeTileEncodings[Slheight-1][xORy-1];
+		 	        		
+		 	        		 break;
+		 	        	 case "s":
+		 	        		 output = mazeTileEncodings[0][xORy-1];
+		 	        		 
+		 	        		 break;
+		 	        	 }
+		 	         }
+		 	         else if (Cardinol.equals("w")|| Cardinol.equals("e"))
+		 	         {
+		 	        	 switch(Cardinol)
+		 	        	 {
+		 	        	 case "w":
+		 	        		 output = mazeTileEncodings[xORy-1][Slwidth-1];
+		 	        		 
+		 	        		 break;
+		 	        	 case "e":
+		 	        		output = mazeTileEncodings[xORy-1][0];
+		 	        		
+		 	        		break;
+		 	        	 }
+		 	         }
+		 	       
+		     	return output; // TODO
+		     }
 }
