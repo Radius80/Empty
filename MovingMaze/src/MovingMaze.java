@@ -65,7 +65,7 @@ public class MovingMaze {
 			QuRelics = Integer.parseInt(MSin.readLine());
 			//System.out.println(Twidth + " " + Theight + " " + QuRelics);
 			Tile flTile = new Tile(MSin.readLine(),-1,-1);
-			
+			//System.out.println(isTileOpenToSide( flTile.GetTcode(), 'n'));
 			//System.out.println(flTile);
 			String GBFs[][] = new String [Theight][Twidth];
 			
@@ -482,7 +482,7 @@ public class MovingMaze {
         break;
         }
 		
-		if(zrones == "1")
+		if(zrones.equals("1"))
 		{
 			open = true;
 		}
@@ -625,6 +625,12 @@ public class MovingMaze {
 	      	String East  = placeHolderCode.substring(1,2);
 	      	String South = placeHolderCode.substring(2,3);
 	      	String West = placeHolderCode.substring(3,4);
+	      	
+	      	slideIntoM [0] = false;
+	      	slideIntoM [0] = false;
+	      	slideIntoM [0] = false;
+	      	slideIntoM [0] = false;
+	      	
 	      	if (North.equals("1"))
 	    	{
 	      		slideIntoM [0] = true;
