@@ -7,6 +7,9 @@ public class Adventurer {
 	private int Score;
 	
 	private int Xgrid;
+	private int Xstart;
+	private int Ystart;
+	private int MaxRelics;
 	
 	public Adventurer(String c, int Y, int X)
 	{
@@ -30,7 +33,11 @@ public class Adventurer {
 		 }
 		 Score = 0;
 	}
-	
+	public void SetAdventurerStart(int sY, int sX )
+	{
+		Ystart = sY;
+		Xstart = sX;
+	}
 	public int GetY()
 	{
 		return Ygrid;
@@ -84,7 +91,23 @@ public class Adventurer {
 	{
 		return Score;
 	}
-
+	
+	public void SetMaxRelics(int smr)
+	{
+	MaxRelics = smr;	
+	}
+	public int getMaxRelics()
+	{
+		return MaxRelics;
+	}
+	public int getYstart()
+	{
+		return Ystart;
+	}
+	public int getXstart()
+	{
+		return Xstart;
+	}
 	public void initializeScore() 
 	{
 	Score = 0;	

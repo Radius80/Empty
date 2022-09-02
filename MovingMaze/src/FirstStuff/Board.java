@@ -1,5 +1,6 @@
 package FirstStuff;
 /**
+ * The board class serves to optimize the coding the concept of a board. The main objective of this class is to house an array of Tile objects.
  * @implNote (Aug 6 12:10:) I still need to figure out how I'm going to work this. For now the goal is just to take the GBF strings and make just a grid around them
  * @author 22006710
  *
@@ -14,7 +15,12 @@ public class Board {
 	private final int Bheight;
 	private String [][] Gridpos;
 	private String [][] RelicGridPOS;
-	
+	/**
+	 * Initializes the board object. It is not yet needed for a constructor for the Board object without these arguments.
+	 * @param GBFcs - A 2D string array representing the tile object string codes
+	 * @param Tw - The Tile board width
+	 * @param Th - The Tile board height
+	 */
 	public Board(String[][] GBFcs, int Tw, int Th)
 	{
 	GBFcodes = GBFcs;
@@ -24,7 +30,9 @@ public class Board {
 	Btiles = new Tile[Th][Tw];
 	Blines = new String[Theight];
 	}
-	
+	/**
+	 * Outputs the tile objects strings in the form and orientation of a board
+	 */
 	public String toString()
 	{
 		String output = "";
@@ -41,16 +49,16 @@ public class Board {
 	 */
 	public void CreateBoardMap()
 	{
-		//System.out.println(GBFcodes[0][0]);
+		
 			for(int y = 0 ; y < Bheight; y++)
 			{
 				for (int x = 0 ; x < Bwidth; x ++ )
 				{
-					//Tile currentTile = new Tile(GBFcodes[y][x],false);
+					
 					boolean hasrelic = false;
 					Btiles[y][x] = new Tile(GBFcodes[y][x],y,x);
 					Btiles[y][x].SetRelic(y, x, GBFcodes[y][x] );
-					//System.out.println(currentTile);
+					
 				}
 			}
 			
@@ -61,12 +69,30 @@ public class Board {
 			//TextModeBoard();
 	}
 	//public void getBtiles();
+	/**
+	 * 
+	 * @return The main 2D array of Tile objects representing the boards.
+	 */
 	public Tile[][] getTileObects()
 	{
 		
 		return Btiles;
 	}
-	
+	/**
+	 * Resets the 2D array of the Tile objects. 
+	 * @param STFR - The new array of Tile objects.
+	 */
+	public void setTilesForRelics( Tile [][] STFR)
+	{
+		Btiles = STFR;
+	}
+	/**
+	 * The relics should be active according to the respective players score. This activates the relics according to the order stage the current player is at.
+	 * @param sone - The Greens adventurers score
+	 * @param stwo - The Yellow adventurers score
+	 * @param sthree - The Red adventurers score
+	 * @param sfour - The Blue adventurers score
+	 */
 	public void setStages(int sone, int stwo, int sthree, int sfour)
 	{
 		
@@ -75,6 +101,7 @@ public class Board {
 		Stages[1] = stwo +1;
 		Stages[2] = sthree + 1;
 		Stages[3] = sfour + 1;
+		
 		for(int y = 0 ; y < Bheight; y++)
 		{
 			for (int x = 0 ; x < Bwidth; x ++ )
@@ -113,6 +140,7 @@ public class Board {
 		}
 		
 	}
+	//ignore this
 	public void PrintRelicGrid()
 	{
 		for(int y = 0 ; y < Bheight; y++)
@@ -150,7 +178,9 @@ public class Board {
 		
 		return RelicGrid;
 	}
-	
+	/**
+	 * By taking the Tile objects toStrings and combining the board box lines in bewtween them.
+	 */
 	public void TextModeBoard()
 	{
 		String gbl[] = MakegridLines();
@@ -180,6 +210,10 @@ public class Board {
 		Blines[bcount] = " "+ gbl[Bheight];
 		Blines[bcount + 1] =  PrintOneTOWidth(Bwidth);
 	}
+	/**
+	 * Using the 2D array of tile objects this method retrieves the line of the Tile objects in board orientation. 
+	 * @return - An array String of row lines.
+	 */
 	public String[] GetTilelines()
 	{
 		String TilePrint[] = new String[Bheight*3];
@@ -302,7 +336,10 @@ public class Board {
 		}
 		return gridboxlines;
 	}
-	
+	/**
+	 * This method takes in a grid of adventurers and prints them on the board template constructed out of the Tile objects.
+	 * @param gp
+	 */
 	public void initiateAdventurers(String [][] gp)
 	{
 		

@@ -1,6 +1,10 @@
 //Darius Becker 22006710
 
 package FirstStuff;
+
+import java.io.ObjectInputStream.GetField;
+import java.security.AllPermission;
+
 /**
  * In the game of Moving Maze, players must traverse an ever-changing maze and race other
 players to collect ancient valuable relics. The aim of Moving Maze is to be the first player
@@ -12,37 +16,45 @@ player’s turn, they slide the floating tile into a row or column of the maze. 
 entire line of tiles, connecting/disconnecting tiles’ entry points and destroying/creating
 pathways in the process. The tile that gets pushed out becomes the new floating tile, and
 the cycle continues.
+
+
+
+
  * @author 22006710
  *
  */
 public class MovingMaze {
 /**
- * 	 
- * @apiNote (2022/08/04 15:36): just getting a method working were it accepts a String of the input and prints the first map.
- * @implNote variables  Twidth - Tile width | Theight - Tile height | QuRelics - Quantity of relics
+ * 	 The main method handles the user interface: The board will be printed out. The rotating and sliding phase will begin. Enter 'r' to rotate the floating tile counter clockwise and 'l' to rotate the floating tile anti clockwise. It's also possible to slide the floating tile into the board by entering the first letter of the cardinal direction view towards the board and the second letter an even number representing the row or column the tile will be inserted.(example n2- north entry in the second column) The next phase will commence. Enter the first letter of cardinol direction you want your player to move if it is your turn and press enter.(example to move east enter 'e'). The turn will end if you find a relic or if you input 'done'. Enter 'quit' to quit the game.
+ *
+ *  @apiNote (2022/08/04 15:36): just getting a method working were it accepts a String of the input and prints the first map.
+ * @implNote variables  Twidth - Tile board width | Theight - Tile board height | QuRelics - Quantity of relics
  * @implNote MSin - Maze String in()
+ * @implNote The first string argument in the form of the name of the board is saved a variable
+@implNote The second argument  in the form of the mode of the game is saved to a variable
+@implNote Using the In standard library the board text file is loaded 
+@implNote The first line of the text file is read into a String
+@implNote By use of substring this line is separated and parsed into 2 integer values representing the tile board width and height respectively
+@implNote The maximum amount of relics is read from the next line.
+ 
+
  * @param args - The board name and "text" for text mode and "gui" for gui mode
  * 
  */
 	public static void main(String[] args) {
 	int Twidth = 0,Theight=0,QuRelics = 0, TotalRcollected = 0, plr =0;
-	
+	String prompt = "",RnSphazeI = "",movePhaze = "",Score = "",exitPoint= "",NewfloatingTcode = "";
 	boolean nextPhaze = false;
 	boolean repeat = true;
-	String prompt = "";
-	String RnSphazeI = "";
-	String movePhaze = "";
-	String Score = "";
-	String exitPoint= "";
-	  boolean bR[] = {false, false, false, false};
-	  boolean NewSlideTile[] = {false, false, false, false};
-	  boolean CanMID = false, AdventuresPresent = false;
+	boolean bR[] = {false, false, false, false};
+	boolean NewSlideTile[] = {false, false, false, false};
+	boolean CanMID = false, AdventuresPresent = false;
 	  char relicC= ' ';
 				String BoardString = args[0];
 				String mode = args[1];
 				
 			In MSin = new In(BoardString);
-		
+			
 			
 			
 			String sizez = MSin.readLine();
@@ -70,7 +82,7 @@ public class MovingMaze {
 				}
 				//System.out.print(GBFs[y][x]);
 			}
-			System.out.println();
+			//System.out.println();
 			//System.out.println("\n");
 		}
 		
@@ -81,6 +93,7 @@ public class MovingMaze {
 		Adventurer Adv[] = new Adventurer[4];
 		GameState Sgs = new GameState();
 		Sgs.StartAllAdventurers(Adv);
+		
 		gameBoard.CreateBoardMap();
 		gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
 		if(tileHasRelic(flTile.GetTcode()))
@@ -88,24 +101,26 @@ public class MovingMaze {
 			flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
 		}
 		gameBoard.TextModeBoard();
-		//gameBoard.PrintRelicGrid();
+		
 		int i = 7;
 		int y = 3;
 		int div = i/y;
-		//System.out.println(gameBoard);
+		
 		System.out.println("--------------------------------------------------\n"
 				+ "Moving Maze\n"
 				+ "Relic goal: 0\n"
 				+ "--------------------------------------------------\n"
 				+ "");
 		GameState gs = new GameState(gameBoard,flTile, Theight, Twidth);
-		gs.EnterTheAdventurersAndRelics();
-	
+		gs.EnterTheAdventurers();
+		
 		
 		//System.out.print("┌───────┐\n" + flTile + "\n└───────┘\n\n");
 		 Adv = gs.GetAdventurers();
-		
+		 
 		gs.StartAllAdventurers(Adv);
+		Adv = gs.SetMaxRelics(Adv);
+		
 		//gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
 		while (plr <4 && repeat)
 		{
@@ -117,6 +132,7 @@ public class MovingMaze {
 		
 					if(RnSphazeI.length() == 1)
 					{
+						nextPhaze = false;
 						switch(RnSphazeI)
 						{
 						case "r": 
@@ -214,18 +230,13 @@ public class MovingMaze {
 						prompt = "> Inserting at " + RnSphazeI + ".";////////////////////////////////////////////////Moving phaze
 						
 						System.out.println(prompt);
-						System.out.println(flTile.GetTcode());
-						relicC = slideTileIntoMaze2(GBFs, flTile.GetTcode(), RnSphazeI);
+						String placeholder = flTile.GetTcode();
+						//System.out.println(flTile.GetTcode());
+						//relicC = slideTileIntoMaze2(GBFs, flTile.GetTcode(), RnSphazeI);
 						
-						System.out.println(flTile.GetTcode());
-						//System.out.println(relicC); 
-						NewSlideTile = slideTileIntoMaze1(GBFs, flTile.GetTcode(), RnSphazeI);
-						 	
-						 	flTile.SetBSides(NewSlideTile);
-							
-							
-							//System.out.println("");
-							//printCodes(GBFs, Theight, Twidth);
+						flTile.setTcode(GetNewFloatingCode(GBFs,flTile.GetTcode(),RnSphazeI));
+						NewSlideTile = slideTileIntoMaze1(GBFs, placeholder, RnSphazeI);
+						
 							gameBoard = new Board(GBFs, Twidth, Theight);
 							gameBoard.CreateBoardMap();
 							gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
@@ -235,26 +246,15 @@ public class MovingMaze {
 							}
 							gameBoard.TextModeBoard();
 							gs = new GameState(gameBoard, flTile, Theight, Twidth);
-							if(!AdventuresPresent)
-							{
-							gs.EnterTheAdventurersAndRelics();
-							gs.MoveAdventurers(Adv);
-							gs.WarpMoveAdventurersOnSlidingTile(RnSphazeI, Adv);
-							AdventuresPresent = true;
-							}
-							else
-							{
-								gs.EnterTheAdventurersAndRelics();
+							
+								gs.EnterTheAdventurers();
 								gs.MoveAdventurers(Adv);
 								gs.WarpMoveAdventurersOnSlidingTile(RnSphazeI, Adv);
 								gs.MoveAdventurers(Adv);
 								
-							}
 							
-						//flTile.SetBSides(NewSlideTile);
-						//System.out.println("");
-						//printCodes(GBFs, Theight, Twidth);
-						
+								
+							
 						
 						System.out.println(gs);
 						nextPhaze= false;
@@ -262,10 +262,12 @@ public class MovingMaze {
 					
 					while(!nextPhaze && repeat)
 					{
-						//gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+						int currentScore = Adv[plr].GetScore();
+						
 						boolean Nocardi =false;
 						while(!Nocardi)
 						{
+						
 						prompt = "[" + Adv[plr].GetFullColorname() + "] Move your adventurer:";
 						System.out.println(prompt);
 						movePhaze = StdIn.readString();
@@ -284,7 +286,13 @@ public class MovingMaze {
 										
 										System.out.println("> Moving north");
 										Adv[plr].MoveNorth();
-										
+										Adv = gs.RewardPoints(Adv);
+										gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										if(tileHasRelic(flTile.GetTcode()))
+										{
+											flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										}
+										gameBoard.TextModeBoard();
 										gs.MoveAdventurers(Adv);
 									}
 									else
@@ -297,8 +305,15 @@ public class MovingMaze {
 									{
 										System.out.println("> Moving east");
 										Adv[plr].MoveEast();
-										
+										Adv = gs.RewardPoints(Adv);
+										gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										if(tileHasRelic(flTile.GetTcode()))
+										{
+											flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										}
+										gameBoard.TextModeBoard();
 										gs.MoveAdventurers(Adv);
+										
 									}
 									else
 									{
@@ -310,7 +325,13 @@ public class MovingMaze {
 									{
 										System.out.println("> Moving south");
 										Adv[plr].MoveSouth();
-										
+										Adv = gs.RewardPoints(Adv);
+										gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										if(tileHasRelic(flTile.GetTcode()))
+										{
+											flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										}
+										gameBoard.TextModeBoard();
 										gs.MoveAdventurers(Adv);
 									}
 									else
@@ -323,7 +344,13 @@ public class MovingMaze {
 									{
 										System.out.println("> Moving west");
 										Adv[plr].MoveWest();
-										
+										Adv = gs.RewardPoints(Adv);
+										gameBoard.setStages(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										if(tileHasRelic(flTile.GetTcode()))
+										{
+											flTile.SetFloatStage(Adv[0].GetScore(), Adv[1].GetScore(), Adv[2].GetScore(), Adv[3].GetScore());
+										}
+										gameBoard.TextModeBoard();
 										gs.MoveAdventurers(Adv);
 									}
 									else
@@ -348,6 +375,8 @@ public class MovingMaze {
 							
 							if(!Nocardi)
 							{
+								//System.out.println(Adv[0].GetScore());
+								
 								System.out.println( "\n" + gs);
 								break;
 							}
@@ -357,6 +386,7 @@ public class MovingMaze {
 							}
 							
 						}
+						
 						if(movePhaze.equals("done"))
 						{
 							nextPhaze = true;
@@ -369,14 +399,24 @@ public class MovingMaze {
 								
 								break;
 							}
-						
-						
+						if(Adv[plr].GetScore() != currentScore)
+						{
+							nextPhaze = true;
+							System.out.println(Adv[plr].GetFullColorname() + " has collected a relic.");
+							
+							break;
+						}
+						if(Adv[plr].GetScore() == Adv[plr].getMaxRelics() && Adv[plr].GetY() == Adv[plr].getYstart() && Adv[plr].GetX() == Adv[plr].getXstart() )
+						{
+							repeat = false;
+							break;
+						}
 						
 					}
 					if (repeat && nextPhaze)
 					{
-					System.out.println("> End of " + Adv[plr].GetFullColorname() + "'s turn");	
-					Score = "Relics collected /" +TotalRcollected+ ":\n"
+					System.out.println("> End of " + Adv[plr].getMaxRelics() + "'s turn");	
+					Score = "Relics collected /" + QuRelics+ ":\n"
 							+ "- Green  "+Adv[0].GetScore() +"\n"
 							+ "- Yellow "+Adv[1].GetScore() + "\n"
 							+ "- Red    " +Adv[2].GetScore() +"\n"
@@ -396,8 +436,15 @@ public class MovingMaze {
 					}
 			
 			}
-			System.out.println("> Game has been quit.");	
-			Score = "Relics collected /" +TotalRcollected+ ":\n"
+			if(RnSphazeI.equals("quit")|| movePhaze.equals("quit"))
+			{
+				System.out.println("> Game has been quit.");
+			}
+			else
+			{
+				System.out.println(Adv[plr].GetFullColorname() + " has won.");
+			}
+			Score = "Relics collected /" +QuRelics+ ":\n"
 					+ "- Green  "+Adv[0].GetScore() +"\n"
 					+ "- Yellow "+Adv[1].GetScore() + "\n"
 					+ "- Red    " +Adv[2].GetScore() +"\n"
@@ -406,7 +453,12 @@ public class MovingMaze {
 			System.out.println(Score);
 		
 	}//End Main//////////////////////////////////////////////////////////////////////////////////////////////
-	
+	/**
+	 * Checks the if a the tile object encoded to a string is open towards a specified direction.
+	 * @param tileEncoding - The the tile objects string code counterpart
+	 * @param dir - First letter of a cardinal direction the tile could be open to.  
+	 * @return True if later on, when the tile object is initialized, it is open towards the direction specified. False if the object should not be open towards the direction spesified.
+	 */
 	public static boolean isTileOpenToSide(String tileEncoding, char dir) {
         String zrones = "";
         boolean open = false;
@@ -434,7 +486,11 @@ public class MovingMaze {
 		return open; // TODO
     }
 
-	
+	/**
+	 * Gives an indication what sides of the tile should be open after the tile is rotated clockwise
+	 * @param tileEncoding - The the tile objects string code counterpart
+	 * @return - A boolean array of size 4 containing weather the North (true if open false if closed), East, South and West is open or closed after rotation. 
+	 */
     public static boolean[] rotateTileClockwise(String tileEncoding) {
     	boolean rotate[] = new boolean[4];
     	rotate[0] = false;
@@ -465,7 +521,11 @@ public class MovingMaze {
     	return rotate; // TODO
         
     }
-
+/**
+ * Gives an indication what sides of the tile should be open after the tile is rotated counterclockwise
+ * @param tileEncoding - The the tile objects string code counterpart
+ * @return - A boolean array of size 4 containing weather the North (true if open false if closed), East, South and West is open or closed after rotation. 
+ */
     public static boolean[] rotateTileCounterclockwise(String tileEncoding) {
     	boolean rotate[] = new boolean[4];
     	rotate[0] = false;
@@ -494,7 +554,13 @@ public class MovingMaze {
     	}
     	return rotate; // TODO
     }
-
+/**
+ * Modifies a 2D String array of tile codes moving the codes along the path the row or column should be slid and inserts the floating code in the gap opened and declaring a new floating tile code.
+ * @param mazeTileEncodings - All the tile objects string codes counterparts
+ * @param floatingTileEncoding - The the floating tile object string code counterpart
+ * @param slidingIndicator - A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
+ * @return A boolean array of size 4 containing weather the new floating object North (true if open false if closed), East, South and West is open or closed 
+ */
     public static boolean[] slideTileIntoMaze1(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
          boolean slideIntoM[] = {false, false, false, false};
          
@@ -574,7 +640,13 @@ public class MovingMaze {
 	    	}
         return slideIntoM ; // TODO
     }
-
+    /**
+     * indicates weather a player can move to specified tile
+     * @param curTileEncoding - The current tile object code where the player is.
+     * @param newTileEncoding - The tile object code of the tile where the player is trying to move to.
+     * @param dir - First letter of a cardinal direction the player wants to move.
+     * @return true if the player can move in 
+     */
     public static boolean canMoveInDirection(String curTileEncoding, String newTileEncoding, char dir) {
         boolean canmove = false;
         Sides CodeCurSides = new Sides(curTileEncoding);
@@ -617,6 +689,7 @@ public class MovingMaze {
     public static boolean canMoveAlongPath(String[][] mazeTileEncodings, char[] steps) {
         return false; // TODO
     }
+    //ignore this
     public static void printCodes(String[][] Print, int H, int W)
     {
     	for(int i = 0; i < H; i ++)
@@ -628,6 +701,12 @@ public class MovingMaze {
     		System.out.println("");
     	}
     }
+    /**
+     * Halts the interface until a non odd value for the sliding indicator is given.
+     * @param slCode - The sliding indicator -A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
+     * @param AdName - Full name of color representing the current adventurer player.
+     * @return - The same as slCode only if the row the user wants to insert the floating tile is not odd otherwise a loop will iterate, unless 'done' or 'quit' is entered.
+     */
     public static String IsNotOddLoop(String slCode, String AdName)
     {
     	
@@ -656,6 +735,11 @@ public class MovingMaze {
     			}
     			return slCode;
     }
+    /**
+     * Stores where indication where the tile is pushed out of the board.
+     * @param sI - The sliding indicator - A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
+     * @return - The exit indicator in the form of the sliding indicator.
+     */
     public static String setExitPoint(String sI)
     {
     	String output= sI;
@@ -693,7 +777,13 @@ public class MovingMaze {
     	return output;
       }
     	
- 
+    /**
+     * Validation loop to validate weather a sliding indicator is equal to a exit indicator(see setExitPoint)
+     * @param slCode - Sliding indicator - A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
+     * @param Xtpoint - The Exit indicator
+     * @param AvName - Full name of color representing the current adventurer player
+     * @return The same sliding indicator when the user finally enters a valid sliding indicator or exits the turn or game via commands 'quit' or 'done'
+     */
     public static String IsNotExitPoint(String slCode, String Xtpoint, String AvName)
     {
     	boolean EqualX = true;
@@ -720,6 +810,16 @@ public class MovingMaze {
     		}
     	return slCode;
     }
+    /**
+     * Prevents the adventurer from leaving the board by check weather a move indicator code moves the player of the board.
+     * @param mCode - Moving indicator code - First letter of a cardinal direction the player wants to move.
+     * @param AvName -  Full name of color representing the current adventurer player.
+     * @param BH - The Board height
+     * @param BW - The Board width
+     * @param gY - The y position of the player
+     * @param gX - The x position of the player
+     * @return The same move indicator code when the use finally enters a valid input or decides to end the turn or quit the game by entering 'done' or 'quit' respectively.
+     */
     public static String IsTryingToleaveBoard(String mCode, String AvName, int BH, int BW, int gY, int gX)
     {
     	boolean biggerThan = true;
@@ -775,6 +875,11 @@ public class MovingMaze {
     }
     // ----------------------------------------------------------
     // Second hand-in
+    /**
+     * Reads Tile code and checks if the object should contain a relic. 
+     * @param tileEncoding
+     * @return true if the tile object should contain a relic, false if the tile should not contain a relic.
+     */
     public static boolean tileHasRelic(String tileEncoding) {
         boolean THR = false;
         String relicIndicator = tileEncoding.substring(4, 6);
@@ -784,7 +889,13 @@ public class MovingMaze {
         }
         return THR;
     }
-
+    /**
+     * Indicates weather the floating tile should have a relic and if so what its color is.
+     * @param mazeTileEncodings -  Full name of color representing the current adventurer player
+     * @param floatingTileEncoding - The the floating tile object string code counterpart
+     * @param slidingIndicator - A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
+     * @return A character of type char indicating if the new floating tile should contain a relic. Returns 'x' if it shouldn't
+     */
     public static char slideTileIntoMaze2(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
        char output = ' ';
        boolean slideIntoM[] = {false, false, false, false};
@@ -827,7 +938,14 @@ public class MovingMaze {
 	       
     	return output; // TODO
     }
-		    public String GetNewFloatingCode(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
+    /**
+     * Replaces the old floating tile code with the new floating tile code after sliding.
+     * @param mazeTileEncodings- All the tile objects string codes counterparts
+     * @param floatingTileEncoding- The the floating tile object string code counterpart
+     * @param slidingIndicator - A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
+     * @return The new floating tile code 
+     */
+		    public static String GetNewFloatingCode(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
 		        String output = " ";
 		        
 		        String Cardinol = slidingIndicator.substring(0,1);
@@ -868,4 +986,6 @@ public class MovingMaze {
 		 	       
 		     	return output; // TODO
 		     }
+		    
+		   
 }
