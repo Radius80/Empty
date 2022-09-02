@@ -49,7 +49,9 @@ public class MovingMaze {
 	boolean bR[] = {false, false, false, false};
 	boolean NewSlideTile[] = {false, false, false, false};
 	boolean CanMID = false, AdventuresPresent = false;
-	  char relicC= ' ';
+	  char relicC= ' ', testCar = '1';
+	  
+	  
 				String BoardString = args[0];
 				String mode = args[1];
 				
@@ -66,6 +68,7 @@ public class MovingMaze {
 			
 			//System.out.println(flTile);
 			String GBFs[][] = new String [Theight][Twidth];
+			
 			String RelicPOs[][] =new String [Theight][Twidth]; 
 		//Tile[][] mmTiles = new Tile[Theight][Twidth];
 		
@@ -85,7 +88,7 @@ public class MovingMaze {
 			//System.out.println();
 			//System.out.println("\n");
 		}
-		
+		//System.out.println(canMoveAlongPath(GBFs, path));
 		//System.out.println(GBFs[1].length + " " +  GBFs.length);
 		
 		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -556,10 +559,10 @@ public class MovingMaze {
     }
 /**
  * Modifies a 2D String array of tile codes moving the codes along the path the row or column should be slid and inserts the floating code in the gap opened and declaring a new floating tile code.
- * @param mazeTileEncodings - All the tile objects string codes counterparts
- * @param floatingTileEncoding - The the floating tile object string code counterpart
+ * @param mazeTileEncodings - All the tile objects string codes counterparts.
+ * @param floatingTileEncoding - The the floating tile object string code counterpart.
  * @param slidingIndicator - A string consisting of 2 characters. The first the letter of the cardinal directional view to witch the floating tile should enter. Second the row index or column index which the floating tile should be entered.
- * @return A boolean array of size 4 containing weather the new floating object North (true if open false if closed), East, South and West is open or closed 
+ * @return A boolean array of size 4 containing weather the new floating object North (true if open false if closed), East, South and West is open or closed. 
  */
     public static boolean[] slideTileIntoMaze1(String[][] mazeTileEncodings, String floatingTileEncoding, String slidingIndicator) {
          boolean slideIntoM[] = {false, false, false, false};
@@ -685,9 +688,133 @@ public class MovingMaze {
     	return canmove; // TODO
         
     }
-
+/**
+ * Returns true if an adventurer starting in the top-left corner can successfully complete
+the steps in the directions contained in steps. The char array steps is populated from
+among the options n/e/s/w, which indicate the four compass directions. The maze’s tiles
+are encoded in the 2D array mazeTileEncodings. The function must return false if any
+step in the path cannot be taken for any reason. No other adventurers are present in the
+maze.
+ * @param mazeTileEncodings - All the tile objects string codes counterparts.
+ * @param steps - A char type array that is populated from among the options n/e/s/w, which indicate the four compass directions.
+ * @return
+ */
     public static boolean canMoveAlongPath(String[][] mazeTileEncodings, char[] steps) {
-        return false; // TODO
+        boolean Canmove = true;
+        int Slwidth = mazeTileEncodings[1].length;
+        int Slheight = mazeTileEncodings.length;
+        int AdventureY = 0;
+        int AdventureX = 0;
+        char North = '0',North2 = '0', East = '0',East2 = '0', South = '0',South2 = '0', West = '0',West2 = '0';
+        for(int i = 0; i < steps.length; i ++)
+        {
+        	if(!Canmove)
+        	{
+        		break;
+        	}
+        	North = mazeTileEncodings[AdventureY][AdventureX].charAt(0);
+        	East= mazeTileEncodings[AdventureY][AdventureX].charAt(1);
+        	South= mazeTileEncodings[AdventureY][AdventureX].charAt(2);
+        	West = mazeTileEncodings[AdventureY][AdventureX].charAt(3);
+        	switch(steps[i])
+        	{
+        	case 'n':
+		        	if( AdventureY -1 <= 0 && North == '1')
+		        	{
+		        		
+		        		AdventureY --;
+		        		North2 = mazeTileEncodings[AdventureY][AdventureX].charAt(0);
+		            	East2= mazeTileEncodings[AdventureY][AdventureX].charAt(1);
+		            	South2= mazeTileEncodings[AdventureY][AdventureX].charAt(2);
+		            	West2 = mazeTileEncodings[AdventureY][AdventureX].charAt(3);
+		        		if (South2 == '1')
+		        		{
+		        			Canmove = true;
+		        		}
+		        		else
+		        		{
+		        			Canmove = false;
+		        		}
+		        	}
+		        	else
+		        	{
+		        		Canmove = false;
+		        	}
+        	break;	
+        	case 'e':
+        		
+        		if( AdventureX +1 <= Slwidth && East == '1')
+	        	{
+	        		
+	        		AdventureX ++;
+	        		North2 = mazeTileEncodings[AdventureY][AdventureX].charAt(0);
+	            	East2= mazeTileEncodings[AdventureY][AdventureX].charAt(1);
+	            	South2= mazeTileEncodings[AdventureY][AdventureX].charAt(2);
+	            	West2 = mazeTileEncodings[AdventureY][AdventureX].charAt(3);
+	        		if ((West2 == '1'))
+	        		{
+	        			Canmove = true;
+	        		}
+	        		else
+	        		{
+	        			Canmove = false;
+	        		}
+	        	}
+	        	else
+	        	{
+	        		Canmove = false;
+	        	}
+        		break;
+        	case 's':
+        		if( AdventureY + 1 <= Slheight && South == '1')
+	        	{
+	        		
+	        		AdventureY ++;
+	        		North2 = mazeTileEncodings[AdventureY][AdventureX].charAt(0);
+	            	East2= mazeTileEncodings[AdventureY][AdventureX].charAt(1);
+	            	South2= mazeTileEncodings[AdventureY][AdventureX].charAt(2);
+	            	West2 = mazeTileEncodings[AdventureY][AdventureX].charAt(3);
+	        		if (North2 == '1')
+	        		{
+	        			Canmove = true;
+	        		}
+	        		else
+	        		{
+	        			Canmove = false;
+	        		}
+	        	}
+	        	else
+	        	{
+	        		Canmove = false;
+	        	}
+        		break;
+        	case 'w':
+        		if( AdventureX -1 >= 0 && West == '1')
+	        	{
+	        		
+	        		AdventureX --;
+	        		North2 = mazeTileEncodings[AdventureY][AdventureX].charAt(0);
+	            	East2= mazeTileEncodings[AdventureY][AdventureX].charAt(1);
+	            	South2= mazeTileEncodings[AdventureY][AdventureX].charAt(2);
+	            	West2 = mazeTileEncodings[AdventureY][AdventureX].charAt(3);
+	        		if ((East2 == '1'))
+	        		{
+	        			Canmove = true;
+	        		}
+	        		else
+	        		{
+	        			Canmove = false;
+	        		}
+	        	}
+	        	else
+	        	{
+	        		Canmove = false;
+	        	}
+        		break;
+        		
+        	}
+        }
+    	return Canmove	; // TODO
     }
     //ignore this
     public static void printCodes(String[][] Print, int H, int W)
