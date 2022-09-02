@@ -50,7 +50,7 @@ public class MovingMaze {
 	boolean NewSlideTile[] = {false, false, false, false};
 	boolean CanMID = false, AdventuresPresent = false;
 	  char relicC= ' ', testCar = '1';
-	  
+	  //char path []= {'s','s','e','e','n','n','w','w'};
 	  
 				String BoardString = args[0];
 				String mode = args[1];
@@ -627,9 +627,9 @@ public class MovingMaze {
 	      	String West = placeHolderCode.substring(3,4);
 	      	
 	      	slideIntoM [0] = false;
-	      	slideIntoM [0] = false;
-	      	slideIntoM [0] = false;
-	      	slideIntoM [0] = false;
+	      	slideIntoM [1] = false;
+	      	slideIntoM [2] = false;
+	      	slideIntoM [3] = false;
 	      	
 	      	if (North.equals("1"))
 	    	{
@@ -725,7 +725,7 @@ maze.
         	switch(steps[i])
         	{
         	case 'n':
-		        	if( AdventureY -1 <= 0 && North == '1')
+		        	if( AdventureY -1 >= 0 && North == '1')
 		        	{
 		        		
 		        		AdventureY --;
